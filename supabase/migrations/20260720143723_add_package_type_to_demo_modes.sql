@@ -1,0 +1,1 @@
+ALTER TABLE public.demo_modes ADD COLUMN IF NOT EXISTS package_type TEXT DEFAULT NULL;

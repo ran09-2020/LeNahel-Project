@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>מפת מושגים - מנטור למנהלים</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .download-btn {
+      display: block;
+      width: fit-content;
+      margin: 0 auto 20px;
+      padding: 15px 40px;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .download-btn:hover { background: #059669; }
+    .download-btn:disabled { background: #9ca3af; }
+    
+    .map-container {
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    /* Concept Map Styles */
+    .concept-map {
+      position: relative;
+      min-height: 800px;
+      direction: rtl;
+    }
+    
+    .concept {
+      position: absolute;
+      padding: 12px 20px;
+      border-radius: 25px;
+      text-align: center;
+      font-weight: 500;
+      font-size: 14px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      z-index: 2;
+    }
+    
+    /* Center - Main concept */
+    .concept.center {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 25px 35px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    
+    /* Hats */
+    .concept.hat {
+      background: #fef3c7;
+      border: 3px solid #f59e0b;
+      color: #92400e;
+    }
+    
+    /* Learning focuses */
+    .concept.focus {
+      background: #dbeafe;
+      border: 3px solid #3b82f6;
+      color: #1e40af;
+    }
+    
+    /* Principles */
+    .concept.principle {
+      background: #d1fae5;
+      border: 3px solid #10b981;
+      color: #065f46;
+    }
+    
+    /* Tools */
+    .concept.tool {
+      background: #f3e8ff;
+      border: 3px solid #a855f7;
+      color: #6b21a8;
+    }
+    
+    /* Connection lines using SVG */
+    .connections {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .connections line {
+      stroke: #cbd5e1;
+      stroke-width: 2;
+    }
+    .connections .focus-line {
+      stroke: #93c5fd;
+      stroke-dasharray: 5,5;
+    }
+    
+    /* Labels on connections */
+    .connection-label {
+      position: absolute;
+      font-size: 11px;
+      color: #64748b;
+      background: white;
+      padding: 2px 6px;
+      border-radius: 10px;
+      z-index: 1;
+    }
+    
+    /* Legend */
+    .legend {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8fafc;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    .legend-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 12px;
+      border: 2px solid;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎯 מפת מושגים - מנטור למנהלים</h1>
+  <button class="download-btn" id="downloadBtn" onclick="downloadPNG()">📥 הורד כ-PNG</button>
+  
+  <div class="map-container" id="map-container">
+    <div class="concept-map">
+      
+      <!-- SVG Connections -->
+      <svg class="connections" viewBox="0 0 1120 800">
+        <!-- Center to Hats -->
+        <line x1="560" y1="400" x2="350" y2="150" />
+        <line x1="560" y1="400" x2="560" y2="100" />
+        <line x1="560" y1="400" x2="770" y2="150" />
+        
+        <!-- Center to Learning Focuses -->
+        <line x1="560" y1="400" x2="150" y2="300" />
+        <line x1="560" y1="400" x2="150" y2="450" />
+        <line x1="560" y1="400" x2="150" y2="600" />
+        <line x1="560" y1="400" x2="400" y2="700" />
+        <line x1="560" y1="400" x2="720" y2="700" />
+        <line x1="560" y1="400" x2="970" y2="450" />
+        <line x1="560" y1="400" x2="970" y2="300" />
+        
+        <!-- Between focuses (dashed) -->
+        <line class="focus-line" x1="150" y1="320" x2="150" y2="430" />
+        <line class="focus-line" x1="150" y1="470" x2="150" y2="580" />
+        <line class="focus-line" x1="170" y1="620" x2="380" y2="700" />
+        <line class="focus-line" x1="420" y1="700" x2="700" y2="700" />
+        <line class="focus-line" x1="740" y1="680" x2="950" y2="470" />
+        <line class="focus-line" x1="970" y1="320" x2="970" y2="430" />
+        <line class="focus-line" x1="170" y1="300" x2="950" y2="300" />
+        
+        <!-- Center to Principles -->
+        <line x1="560" y1="400" x2="850" y2="580" />
+        <line x1="560" y1="400" x2="950" y2="650" />
+        
+        <!-- Center to Tools -->
+        <line x1="560" y1="400" x2="300" y2="550" />
+      </svg>
+      
+      <!-- Center concept -->
+      <div class="concept center">מנטור למנהלים</div>
+      
+      <!-- 3 Hats -->
+      <div class="concept hat" style="top: 80px; left: 280px;">🎓 מלמד<br/><small>"רוצה לשמוע?"</small></div>
+      <div class="concept hat" style="top: 40px; left: 480px;">💼 יועץ<br/><small>"הייתי מציע..."</small></div>
+      <div class="concept hat" style="top: 80px; left: 700px;">🧭 מנטור<br/><small>"מה אתה חושב?"</small></div>
+      
+      <!-- 7 Learning Focuses -->
+      <div class="concept focus" style="top: 250px; left: 50px;">ייצוב מערכת</div>
+      <div class="concept focus" style="top: 400px; left: 50px;">ניהול זמן</div>
+      <div class="concept focus" style="top: 550px; left: 50px;">הכרת בית הספר</div>
+      <div class="concept focus" style="top: 680px; left: 300px;">מיפוי ואבחון</div>
+      <div class="concept focus" style="top: 680px; left: 620px;">תעדוף ומיקוד</div>
+      <div class="concept focus" style="top: 400px; left: 900px;">בניית שותפויות</div>
+      <div class="concept focus" style="top: 250px; left: 900px;">הובלת שינוי</div>
+      
+      <!-- Principles -->
+      <div class="concept principle" style="top: 530px; left: 780px;">המנהל בוחר</div>
+      <div class="concept principle" style="top: 620px; left: 880px;">לא לינארי</div>
+      <div class="concept principle" style="top: 530px; left: 920px;">זיכרון</div>
+      
+      <!-- Tools -->
+      <div class="concept tool" style="top: 520px; left: 220px;">📊 RADAR</div>
+      <div class="concept tool" style="top: 580px; left: 320px;">📓 יומן</div>
+      <div class="concept tool" style="top: 520px; left: 400px;">📊 דשבורד</div>
+      
+      <!-- Connection labels -->
+      <span class="connection-label" style="top: 340px; left: 100px;">מאפשר</span>
+      <span class="connection-label" style="top: 490px; left: 100px;">מזין</span>
+      <span class="connection-label" style="top: 640px; left: 200px;">תומך</span>
+      <span class="connection-label" style="top: 720px; left: 530px;">משפיע</span>
+      <span class="connection-label" style="top: 600px; left: 820px;">דורש</span>
+      <span class="connection-label" style="top: 340px; left: 950px;">מתחבר</span>
+      
+    </div>
+    
+    <!-- Legend -->
+    <div class="legend">
+      <div class="legend-item">
+        <div class="legend-color" style="background:#fef3c7; border-color:#f59e0b"></div>
+        <span>שלושת הכובעים</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background:#dbeafe; border-color:#3b82f6"></div>
+        <span>מוקדי למידה</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background:#d1fae5; border-color:#10b981"></div>
+        <span>עקרונות</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color" style="background:#f3e8ff; border-color:#a855f7"></div>
+        <span>כלים</span>
+      </div>
+      <div class="legend-item">
+        <span style="color:#93c5fd">- - -</span>
+        <span>קשרים בין מוקדים</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function downloadPNG() {
+      const btn = document.getElementById('downloadBtn');
+      btn.disabled = true;
+      btn.textContent = 'מכין...';
+      
+      try {
+        const container = document.getElementById('map-container');
+        const canvas = await html2canvas(container, {
+          backgroundColor: '#ffffff',
+          scale: 2,
+          useCORS: true
+        });
+        
+        const link = document.createElement('a');
+        link.download = 'concept-map-mentor.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        
+        btn.textContent = '✅ הורד!';
+        setTimeout(() => {
+          btn.textContent = '📥 הורד כ-PNG';
+          btn.disabled = false;
+        }, 2000);
+      } catch (err) {
+        console.error(err);
+        btn.textContent = '📥 הורד כ-PNG';
+        btn.disabled = false;
+        alert('לא הצלחנו. נסה ללחוץ ימני על המפה ולבחור "שמור תמונה בשם"');
+      }
+    }
+  </script>
+</body>
+</html>

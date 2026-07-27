@@ -1,0 +1,25 @@
+{
+  "summary": "עדכונים למודול כניסה לתפקיד",
+  "todos": [
+    {
+      "id": 1,
+      "description": "צבע כתום מעודן + ניקוי שאלה במנטור",
+      "files": [
+        "src/components/EntryToRole/ProgressDashboard.tsx",
+        "src/components/EntryToRole/MentorButton.tsx"
+      ],
+      "status": "complete"
+    },
+    {
+      "id": 2,
+      "description": "ייצוא Word + שיפור תשובות מנטור",
+      "files": [
+        "src/components/EntryToRole/ExportButton.tsx",
+        "src/components/EntryToRole/MentorButton.tsx"
+      ],
+      "status": "complete"
+    }
+  ],
+  "createdAt": "2026-07-23T11:42:14.195Z",
+  "updatedAt": "2026-07-23T11:48:29.516Z"
+}

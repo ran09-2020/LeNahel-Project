@@ -1,0 +1,44 @@
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss';
+
+@import './theme.css' layer(theme);
+
+@layer base {
+  html {
+    -moz-text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  @supports (-moz-appearance:none) {
+    .firefox-compact-table th {
+      padding: 0.5rem 0.25rem !important;
+      font-size: 0.75rem !important;
+    }
+    .firefox-compact-table td {
+      padding: 0.25rem 0.25rem !important;
+      font-size: 0.75rem !important;
+    }
+    .firefox-compact-table input, .firefox-compact-table select {
+      padding: 0.25rem 0.25rem !important;
+    }
+    .firefox-compact-workspace {
+      padding: 1rem !important;
+    }
+    .firefox-compact-text {
+      font-size: 0.875rem !important;
+    }
+    .firefox-compact-title {
+      font-size: 2.5rem !important;
+    }
+    .firefox-compact-subtitle {
+      font-size: 1.125rem !important;
+    }
+    .firefox-compact-h2 {
+      font-size: 1.25rem !important;
+    }
+  }
+}

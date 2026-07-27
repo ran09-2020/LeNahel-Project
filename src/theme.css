@@ -1,0 +1,82 @@
+/**
+ * ⚠️ THEME CONFIGURATION — Tailwind v4
+ * מנהל.פלוס - צבעים וסגנונות
+ */
+@theme {
+	/* Primary Colors */
+	--color-primary: #1e3a5f;
+	--color-primary-foreground: #ffffff;
+
+	/* Secondary Colors */
+	--color-secondary: #55828b;
+	--color-secondary-foreground: #ffffff;
+
+	/* Accent */
+	--color-accent: #d1bfae;
+	--color-accent-foreground: #2c3e50;
+
+	/* Background */
+	--color-background: #f0f4f8;
+	--color-chat-bg: #ffffff;
+
+	/* Text */
+	--color-text-main: #2c3e50;
+	--color-text-light: #7f8c8d;
+
+	/* Messages */
+	--color-bot-msg: #eaf1f8;
+	--color-user-msg: #1e3a5f;
+	--color-user-msg-text: #ffffff;
+
+	/* Status Colors */
+	--color-danger: #e74c3c;
+	--color-warning: #f39c12;
+	--color-success: #27ae60;
+
+	/* Hats */
+	--color-coach: #0284c7;
+	--color-coach-bg: #e0f2fe;
+	--color-coach-border: #bae6fd;
+
+	--color-consultant: #16a34a;
+	--color-consultant-bg: #dcfce7;
+	--color-consultant-border: #bbf7d0;
+
+	--color-teacher: #9333ea;
+	--color-teacher-bg: #f3e8ff;
+	--color-teacher-border: #e9d5ff;
+
+	/* Muted */
+	--color-muted: #f8fafc;
+	--color-muted-foreground: #64748b;
+
+	/* Border */
+	--color-border: #e2e8f0;
+	--color-input: #ddd;
+
+	/* Radius */
+	--radius-sm: 0.5rem;
+	--radius-md: 0.75rem;
+	--radius-lg: 1rem;
+	--radius-xl: 1.5rem;
+	--radius-full: 9999px;
+
+	/* Font */
+	--font-sans: 'Assistant', system-ui, sans-serif;
+}
+
+/* Animations */
+@keyframes slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.3s ease-out;
+}

@@ -1,0 +1,1 @@
+ALTER TABLE public.journal_events ADD COLUMN IF NOT EXISTS is_interim BOOLEAN DEFAULT false;
