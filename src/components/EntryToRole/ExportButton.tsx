@@ -3,12 +3,8 @@ import { Download, Loader2, FileText, X, FileSpreadsheet } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useGenderedText } from '@/hooks/useGenderedText';
-import {
-  STATIONS,
-  OUTPUTS,
-  getOutputsByStation,
-  type OutputStatus } from
-'@/lib/stationOutputsConfig';
+import { type OutputStatus } from '@/hooks/useStationOutputsConfig';
+import { useStationOutputsConfig } from '@/hooks/useStationOutputsConfig';
 
 interface UserOutput {
   output_id: string;
@@ -19,6 +15,7 @@ interface UserOutput {
 export function ExportButton() {
   const { user } = useAuth();
   const { g } = useGenderedText();
+  const { STATIONS, OUTPUTS, getOutputsByStation } = useStationOutputsConfig();
   const [isExporting, setIsExporting] = useState(false);
   const [exportType, setExportType] = useState<'pdf' | 'word' | null>(null);
   const [showPreview, setShowPreview] = useState(false);

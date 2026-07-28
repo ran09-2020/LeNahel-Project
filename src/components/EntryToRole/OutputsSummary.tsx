@@ -5,18 +5,22 @@ import {
   Circle,
   ChevronDown,
   ChevronUp,
+  Sparkles,
+  Save,
+  X,
+  Trash2,
+  Star,
+  Search,
+  Lightbulb,
+  Target,
 } from 'lucide-react';
 import { ExportButton } from './ExportButton';
+import { analyzeAllOutputs } from '@/lib/gemini';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useGenderedText } from '@/hooks/useGenderedText';
-import {
-  STATIONS,
-  OUTPUTS,
-  getOutputsByStation,
-  getStationById,
-  type OutputStatus } from
-'@/lib/stationOutputsConfig';
+import { type OutputStatus } from '@/hooks/useStationOutputsConfig';
+import { useStationOutputsConfig } from '@/hooks/useStationOutputsConfig';
 
 interface UserOutput {
   output_id: string;
@@ -24,12 +28,28 @@ interface UserOutput {
   content: Record<string, unknown>;
 }
 
-export function OutputsSummary() {
+interface SavedInsight {
+  id: string;
+  date: string;
+  content: string;
+}
+
+interface OutputsSummaryProps {
+  onOpenOutput?: (outputId: string) => void;
+}
+
+export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
   const { user } = useAuth();
-  const { g } = useGenderedText();
+  const { g, userGender } = useGenderedText();
+  const { STATIONS, OUTPUTS, getOutputsByStation, getStationById } = useStationOutputsConfig();
   const [userOutputs, setUserOutputs] = useState<Map<string, UserOutput>>(new Map());
   const [expandedOutputs, setExpandedOutputs] = useState<Set<string>>(new Set());
   const [isLoading, setIsLoading] = useState(true);
+  const [aiInsight, setAiInsight] = useState<string | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [savedInsights, setSavedInsights] = useState<SavedInsight[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+  const [expandedInsights, setExpandedInsights] = useState<Set<string>>(new Set());
 
   const loadUserOutputs = useCallback(async () => {
     if (!supabase || !user?.id) return;
@@ -45,11 +65,24 @@ export function OutputsSummary() {
 
       const outputsMap = new Map<string, UserOutput>();
       (data ?? []).forEach((row) => {
-        outputsMap.set(row.output_id, {
-          output_id: row.output_id,
-          status: row.status as OutputStatus,
-          content: row.content as Record<string, unknown>
-        });
+        if (row.output_id === 'summary_insights') {
+          try {
+            const contentObj = row.content as { insights?: SavedInsight[] };
+            if (contentObj && Array.isArray(contentObj.insights)) {
+              setSavedInsights(contentObj.insights);
+            }
+          } catch (e) {
+            console.error('Failed to parse insights from cloud', e);
+          }
+        } else if (row.output_id === 'user_notepad' || row.output_id === 'user_links') {
+          // Skip notepad and links - they are not tool outputs
+        } else {
+          outputsMap.set(row.output_id, {
+            output_id: row.output_id,
+            status: row.status as OutputStatus,
+            content: row.content as Record<string, unknown>
+          });
+        }
       });
       setUserOutputs(outputsMap);
     } catch (err) {
@@ -76,6 +109,93 @@ export function OutputsSummary() {
       return next;
     });
   }
+
+  const handleAnalyzeOutputs = async () => {
+    if (!userOutputs.size) return;
+    
+    setIsAnalyzing(true);
+    setAiInsight(null);
+    
+    try {
+      // Only include actual tool outputs (like 1.1, 2.1 etc.), not system data
+      const knownOutputIds = new Set(OUTPUTS.map(o => o.id));
+      let allText = '';
+      userOutputs.forEach((output, id) => {
+        if (knownOutputIds.has(id) && output.content && Object.keys(output.content).length > 0) {
+          const title = OUTPUTS.find(o => o.id === id)?.title || id;
+          allText += `\n--- תוצר: ${title} ---\n`;
+          allText += JSON.stringify(output.content, null, 2);
+        }
+      });
+      
+      const savedSettings = JSON.parse(localStorage.getItem('gemini_settings') || '{}');
+      const modelToUse = savedSettings.selectedModel || 'gemini-2.5-flash';
+      
+      const insight = await analyzeAllOutputs(modelToUse, allText, userGender);
+      setAiInsight(insight);
+    } catch (error) {
+      console.error('Analysis failed:', error);
+      setAiInsight('אירעה שגיאה בניתוח הנתונים. נסה שוב מאוחר יותר.');
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleSaveInsight = async () => {
+    if (!aiInsight || !user?.id) return;
+    
+    const newInsight: SavedInsight = {
+      id: Date.now().toString(),
+      date: new Date().toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }),
+      content: aiInsight
+    };
+    
+    const updated = [newInsight, ...savedInsights];
+    setSavedInsights(updated);
+    setAiInsight(null);
+    
+    try {
+      const { error } = await supabase
+        .from('station_outputs')
+        .upsert({
+          user_id: user.id,
+          output_id: 'summary_insights',
+          station_id: 1,
+          tool_id: 1,
+          content: { insights: updated } as any,
+          status: 'complete',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,output_id' });
+        
+      if (error) throw error;
+    } catch (e) {
+      console.error('Failed to save to cloud', e);
+    }
+  };
+  
+  const handleDeleteInsight = async (id: string) => {
+    if (!user?.id) return;
+    const updated = savedInsights.filter(i => i.id !== id);
+    setSavedInsights(updated);
+    
+    try {
+      const { error } = await supabase
+        .from('station_outputs')
+        .upsert({
+          user_id: user.id,
+          output_id: 'summary_insights',
+          station_id: 1,
+          tool_id: 1,
+          content: { insights: updated } as any,
+          status: 'complete',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,output_id' });
+        
+      if (error) throw error;
+    } catch (e) {
+      console.error('Failed to update cloud', e);
+    }
+  };
 
   function renderContent(content: Record<string, unknown>): React.ReactNode {
     if (!content || Object.keys(content).length === 0) {
@@ -132,6 +252,86 @@ export function OutputsSummary() {
     (o) => o.status === 'complete'
   ).length;
 
+  const hasContentCount = Array.from(userOutputs.values()).filter(
+    (o) => o.content && Object.keys(o.content).length > 0
+  ).length;
+
+  const formatHtml = (text: string) => {
+    if (!text) return { __html: '' };
+    return { __html: text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\\n/g, '<br/>') };
+  };
+
+  function renderInsightContent(content: string) {
+    try {
+      let jsonString = content;
+      // Extract the JSON object if it's wrapped in other text
+      const match = content.match(/\{[\s\S]*\}/);
+      if (match) {
+        jsonString = match[0];
+      }
+      const parsed = JSON.parse(jsonString);
+      if (parsed.existing || parsed.strengths || parsed.toComplete || parsed.recommendations) {
+        return (
+          <div className="flex flex-col gap-6 text-right">
+            {parsed.existing && parsed.existing.length > 0 && (
+              <div className="bg-blue-50 rounded-xl p-5 border border-blue-100">
+                <h3 className="font-bold text-blue-800 flex items-center gap-2 mb-3 text-lg">
+                  <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                  מה כבר קיים
+                </h3>
+                <ul className="list-disc list-inside text-blue-900 space-y-2">
+                  {parsed.existing.map((s: string, i: number) => <li key={i} className="leading-relaxed" dangerouslySetInnerHTML={formatHtml(s)} />)}
+                </ul>
+              </div>
+            )}
+
+            {parsed.strengths && parsed.strengths.length > 0 && (
+              <div className="bg-emerald-50 rounded-xl p-5 border border-emerald-100">
+                <h3 className="font-bold text-emerald-800 flex items-center gap-2 mb-3 text-lg">
+                  <Star className="w-5 h-5 text-emerald-600" />
+                  נקודות חוזקה
+                </h3>
+                <ul className="list-disc list-inside text-emerald-900 space-y-2">
+                  {parsed.strengths.map((s: string, i: number) => <li key={i} className="leading-relaxed" dangerouslySetInnerHTML={formatHtml(s)} />)}
+                </ul>
+              </div>
+            )}
+            
+            {parsed.toComplete && parsed.toComplete.length > 0 && (
+              <div className="bg-amber-50 rounded-xl p-5 border border-amber-100">
+                <h3 className="font-bold text-amber-800 flex items-center gap-2 mb-3 text-lg">
+                  <Target className="w-5 h-5 text-amber-600" />
+                  נקודות שכדאי להשלים
+                </h3>
+                <ul className="list-disc list-inside text-amber-900 space-y-2">
+                  {parsed.toComplete.map((s: string, i: number) => <li key={i} className="leading-relaxed" dangerouslySetInnerHTML={formatHtml(s)} />)}
+                </ul>
+              </div>
+            )}
+            
+            {parsed.recommendations && (
+              <div className="bg-indigo-50 rounded-xl p-5 border border-indigo-200 shadow-sm">
+                <h3 className="font-bold text-indigo-800 flex items-center gap-2 mb-3 text-lg">
+                  <Lightbulb className="w-5 h-5 text-indigo-600" />
+                  המלצות להמשך ושאלת הדהוד
+                </h3>
+                <p className="text-indigo-900 font-medium text-lg leading-relaxed" dangerouslySetInnerHTML={formatHtml(parsed.recommendations)} />
+              </div>
+            )}
+          </div>
+        );
+      }
+    } catch (e) {
+      // Fallback to old format
+    }
+
+    return (
+      <div className="prose prose-indigo max-w-none text-right">
+        <div dangerouslySetInnerHTML={formatHtml(content)} />
+      </div>
+    );
+  }
+
   if (isLoading) {
     return (
       <div data-ev-id="ev_e20fac03ab" className="flex items-center justify-center h-64">
@@ -144,16 +344,118 @@ export function OutputsSummary() {
     <div data-ev-id="ev_27a3aec013" className="max-w-4xl mx-auto p-4 flex flex-col gap-6">
       {/* Header */}
       <div data-ev-id="ev_2028544c63" className="bg-gradient-to-l from-amber-500/10 to-amber-500/5 rounded-2xl p-6">
-        <div data-ev-id="ev_9552c34f9d" className="flex items-center justify-between mb-4">
+        <div data-ev-id="ev_9552c34f9d" className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4">
           <div data-ev-id="ev_c4e5184cb7">
             <h1 data-ev-id="ev_26b7e9bacd" className="text-2xl font-bold text-foreground">סיכום כל התוצרים</h1>
             <p data-ev-id="ev_6ebd03ddcd" className="text-muted-foreground">
               {completedCount} / {OUTPUTS.length} {g('הושלמו', 'הושלמו')}
             </p>
           </div>
-          <ExportButton />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={handleAnalyzeOutputs}
+              disabled={isAnalyzing || hasContentCount === 0}
+              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>{isAnalyzing ? 'מנתח נתונים...' : 'נתח את כל התוצרים שלי'}</span>
+            </button>
+            {savedInsights.length > 0 && (
+              <button
+                onClick={() => setShowHistory(true)}
+                className="flex items-center gap-2 px-4 py-2 border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors whitespace-nowrap"
+              >
+                <Save className="w-4 h-4" />
+                <span>היסטוריית תובנות</span>
+              </button>
+            )}
+            <ExportButton />
+          </div>
         </div>
       </div>
+
+      {aiInsight && (
+        <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 relative">
+          <button 
+            onClick={() => setAiInsight(null)}
+            className="absolute top-4 left-4 p-2 text-indigo-400 hover:text-indigo-600 rounded-full hover:bg-indigo-100/50 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2 text-indigo-700 font-bold mb-4">
+            <Sparkles className="w-5 h-5" />
+            <h2>תובנות רוחב מהמנטור</h2>
+          </div>
+          <div className="mb-6">
+            {renderInsightContent(aiInsight)}
+          </div>
+          <button
+            onClick={handleSaveInsight}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+          >
+            <Save className="w-4 h-4" />
+            <span>שמור דוח תובנות זה</span>
+          </button>
+        </div>
+      )}
+
+      {showHistory && savedInsights.length > 0 && (
+        <div className="bg-white rounded-2xl border p-6 relative">
+          <button 
+            onClick={() => setShowHistory(false)}
+            className="absolute top-4 left-4 p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+          <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
+            <Save className="w-5 h-5 text-indigo-600" />
+            היסטוריית תובנות ששמרת
+          </h2>
+          <div className="flex flex-col gap-4">
+            {savedInsights.map(insight => {
+              const isExpanded = expandedInsights.has(insight.id);
+              return (
+                <div key={insight.id} className="bg-gray-50 rounded-xl border relative overflow-hidden group">
+                  <div className="w-full flex items-center justify-between hover:bg-gray-100 transition-colors">
+                    <button
+                      onClick={() => {
+                        setExpandedInsights(prev => {
+                          const next = new Set(prev);
+                          if (next.has(insight.id)) next.delete(insight.id);
+                          else next.add(insight.id);
+                          return next;
+                        });
+                      }}
+                      className="flex-1 p-4 flex items-center justify-between text-right"
+                    >
+                      <div className="font-medium text-indigo-900">
+                        דוח תובנות מ- {insight.date}
+                      </div>
+                      {isExpanded ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+                    </button>
+                    
+                    <button
+                      onClick={() => handleDeleteInsight(insight.id)}
+                      className="p-4 text-gray-400 hover:text-red-500 transition-colors"
+                      title="מחק תובנה"
+                    >
+                      <Trash2 className="w-5 h-5" />
+                    </button>
+                  </div>
+                  
+                  {isExpanded && (
+                    <div className="p-4 border-t bg-white relative">
+                      <div className="w-full">
+                        {renderInsightContent(insight.content)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Stations and Outputs */}
       <div data-ev-id="ev_e48782b38c" className="flex flex-col gap-6">

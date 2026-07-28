@@ -58,9 +58,10 @@ export function PackageRoute({ children }: PackageRouteProps) {
 
   if (userPackage === 'shotef') {
     // If they have only shotef, but try to access root or knisa, force them to shotef
-    if (path === '/' || path.includes('knisa-latafkit')) {
-      return <Navigate to="/menu/nihul-shotef" replace />;
-    }
+    // TEMPORARILY DISABLED FOR TESTING KNISA
+    // if (path === '/' || path.includes('knisa-latafkit')) {
+    //   return <Navigate to="/menu/nihul-shotef" replace />;
+    // }
   }
 
   // If they have 'hybrid', they can access everything

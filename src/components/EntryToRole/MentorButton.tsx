@@ -1,15 +1,18 @@
 import { useState } from 'react';
-import { HelpCircle, X, ChevronRight, ArrowLeft } from 'lucide-react';
+import { HelpCircle, X, ChevronRight, ArrowLeft, Bot } from 'lucide-react';
 import { useGenderedText } from '@/hooks/useGenderedText';
+import { useStationOutputsConfig } from '@/hooks/useStationOutputsConfig';
+import { MentorContextualChat } from './MentorContextualChat';
 
 interface MentorButtonProps {
   outputId: string;
   outputTitle: string;
   outputDescription: string;
   stationTitle: string;
+  userContent?: string;
 }
 
-type QuestionType = 'what' | 'looks' | 'example' | 'start' | 'continue';
+type QuestionType = 'what' | 'looks' | 'example' | 'start' | 'continue' | 'chat';
 
 interface QuestionOption {
   id: QuestionType;
@@ -22,8 +25,8 @@ const QUESTIONS: QuestionOption[] = [
 { id: 'looks', label: 'איך נראה התוצר?', icon: '👁️' },
 { id: 'example', label: 'תן לי דוגמה', icon: '📋' },
 { id: 'start', label: 'איך מתחילים?', icon: '🚀' },
-{ id: 'continue', label: 'איך ממשיכים?', icon: '➡️' }];
-
+{ id: 'continue', label: 'איך ממשיכים?', icon: '➡️' },
+{ id: 'chat', label: 'בדוק את מה שכתבתי', icon: '🔍' }];
 
 // Knowledge base for each output
 const MENTOR_KNOWLEDGE: Record<string, {
@@ -240,15 +243,16 @@ const MENTOR_KNOWLEDGE: Record<string, {
     what: 'לקבוע פגישות מעקב קבועות — לא לחכות לסוף השנה, לבדוק בדרך.',
     looks: '**לוח מעקב:**\n\n| תאריך | סוג | משתתפים |\n|-------|-----|---------|\n| 15.10 | מעקב ביניים | סגנית + רכזות |\n| 15.12 | סיכום רבעון | צוות הנהלה |\n| 1.2 | עדכון תוכנית | כל המובילים |',
     example: '**דוגמה לתוכנית מעקב:**\n\n**מעקב חודשי (15 לחודש):**\n• משתתפים: אני + סגנית\n• מה נבדוק: צעדים שהושלמו, חסמים\n• משך: 30 דקות\n\n**סיכום רבעון (דצמבר, מרץ, יוני):**\n• משתתפים: צוות הנהלה מורחב\n• מה נבדוק: סימני ההתקדמות\n• משך: שעה\n\n**עדכון תוכנית (פברואר):**\n• משתתפים: כל מוביל מוקד\n• מה נעשה: נעדכן תוכנית לפי מציאות\n• משך: שעתיים\n\n**סיכום שנה (יוני):**\n• משתתפים: כולם\n• מה נעשה: הצלחות, לקחים, תכנון לשנה הבאה',
-    start: '**התחל ככה:**\n\n1. קבע תאריך למעקב ראשון (בעוד חודש)\n2. הזמן את המשתתפים\n3. הכן אג\'נדה: מה נבדוק?\n\n💡 אם לא קבעת תאריך — זה לא יקרה.',
     continue: '**אחרי המעקב הראשון:**\n\n1. עדכן את התוכנית לפי מה שלמדת\n2. קבע את המעקב הבא\n3. שתף את המסקנות\n\n**סימן שסיימת:** יש לך לוח מעקב ל-6 חודשים קדימה.'
   }
 };
 
-export function MentorButton({ outputId, outputTitle }: MentorButtonProps) {
+export function MentorButton({ outputId, outputTitle, outputDescription, stationTitle, userContent }: MentorButtonProps) {
   const { g } = useGenderedText();
+  const { QUESTIONS_BANK } = useStationOutputsConfig();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState<QuestionType | null>(null);
+  const [initialQuery, setInitialQuery] = useState<string>('');
 
   const knowledge = MENTOR_KNOWLEDGE[outputId];
 
@@ -262,10 +266,17 @@ export function MentorButton({ outputId, outputTitle }: MentorButtonProps) {
   function handleClose() {
     setIsOpen(false);
     setSelectedQuestion(null);
+    setInitialQuery('');
   }
 
   function handleBack() {
     setSelectedQuestion(null);
+    setInitialQuery('');
+  }
+
+  function handleSmartChipClick(query: string) {
+    setInitialQuery(query);
+    setSelectedQuestion('chat');
   }
 
   if (!isOpen) {
@@ -305,15 +316,31 @@ export function MentorButton({ outputId, outputTitle }: MentorButtonProps) {
         </div>
 
         {/* Content */}
-        <div data-ev-id="ev_bcc6f7a78b" className="flex-1 overflow-auto p-4">
-          {!selectedQuestion ?
+        <div data-ev-id="ev_bcc6f7a78b" className="flex-1 overflow-auto p-4 flex flex-col">
+          {selectedQuestion === 'chat' ? (
+            <MentorContextualChat 
+              stationTitle={stationTitle}
+              stationExplanation={outputDescription}
+              readTextContext={MENTOR_KNOWLEDGE[outputId] ? 
+                `${MENTOR_KNOWLEDGE[outputId].what}\n\n${MENTOR_KNOWLEDGE[outputId].looks}\n\n${MENTOR_KNOWLEDGE[outputId].start}` : ''}
+              questionsBank={outputId === '3.1' || outputId === '3.2' ? QUESTIONS_BANK : ''}
+              userContent={userContent}
+              initialQuery={initialQuery}
+              onClose={handleClose}
+            />
+          ) : !selectedQuestion ? (
           // Question list
           <div data-ev-id="ev_75fe470b04" className="flex flex-col gap-3">
               <p data-ev-id="ev_1c04d49215" className="text-gray-600 text-sm mb-2">{g('בחר', 'בחרי')} שאלה:</p>
               {QUESTIONS.map((q) =>
             <button data-ev-id="ev_3d9e2b7d6f"
             key={q.id}
-            onClick={() => setSelectedQuestion(q.id)}
+            onClick={() => {
+              setSelectedQuestion(q.id);
+              if (q.id === 'chat') {
+                setInitialQuery('אשמח למשוב על מה שכתבתי');
+              }
+            }}
             className="flex items-center gap-3 p-4 bg-gray-50 hover:bg-amber-50 rounded-xl border border-gray-200 hover:border-amber-300 transition-colors text-right group">
 
                   <span data-ev-id="ev_ce551be9da" className="text-2xl">{q.icon}</span>
@@ -321,8 +348,8 @@ export function MentorButton({ outputId, outputTitle }: MentorButtonProps) {
                   <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-amber-500" />
                 </button>
             )}
-            </div> :
-
+            </div>
+          ) : (
           // Answer view
           <div data-ev-id="ev_058af8b40d" className="flex flex-col gap-4">
               <div data-ev-id="ev_f662f98e23" className="flex items-center gap-2 text-amber-600 font-medium">
@@ -347,7 +374,7 @@ export function MentorButton({ outputId, outputTitle }: MentorButtonProps) {
                 <span data-ev-id="ev_be3f7c03a5">חזרה לרשימת העזרה</span>
               </button>
             </div>
-          }
+          )}
         </div>
       </div>
     </div>);

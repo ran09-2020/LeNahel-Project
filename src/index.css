@@ -12,6 +12,19 @@
   }
 }
 
+/* Increase overall UI scale on larger screens without affecting mobile */
+@media (min-width: 768px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1280px) {
+  html {
+    font-size: 20px;
+  }
+}
+
 @media screen and (max-width: 768px) {
   @supports (-moz-appearance:none) {
     .firefox-compact-table th {

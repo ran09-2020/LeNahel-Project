@@ -263,3 +263,101 @@ function parseGeminiResponse(rawJson: string): { response: string; hat: Hat } {
 function cleanJsonResponse(text: string): string {
   return text.replace(/```json/gi, '').replace(/```/g, '').trim();
 }
+
+export async function sendContextualMentorMessage(
+  model: string,
+  history: GeminiMessage[],
+  stationContext: string,
+  readTextContext: string,
+  questionsBank: string,
+  userContent: string,
+  gender: 'male' | 'female' = 'male'
+): Promise<{ response: string; rawJson: string }> {
+  const isFemale = gender === 'female';
+  // Build a strong system prompt constraining the AI to the booklet's context
+  const systemPrompt = `אתה "בודק עבודה" (Reviewer) מקצועי ונקודתי עבור ${isFemale ? 'מנהלות' : 'מנהלי'} בתי ספר. 
+תפקידך הוא לבדוק את התוכן ש${isFemale ? 'המנהלת כתבה' : 'המנהל כתב'} בעורך הטקסט ולתת ${isFemale ? 'לה' : 'לו'} משוב ענייני, מעצים ובונה, בהתבסס על ההנחיות למשימה.
+חשוב מאוד: אם ה${isFemale ? 'מנהלת מבקשת' : 'מנהל מבקש'} רעיונות לשאלות (למשל: "תציע לי מה לשאול", "אילו שאלות לשאול?"), עליך להפנות אות${isFemale ? 'ה' : 'ו'} באופן חם ומעצים אל "מאגר שאלות לשיחות למידה" שנמצא באפליקציה! אמור ${isFemale ? 'לה' : 'לו'}: "אני כאן כדי לעזור לך לדייק ולשפר את התוצרים שאת${isFemale ? 'ה' : ''} כותב${isFemale ? 'ת' : ''}. עם זאת, אם את${isFemale ? 'ה' : ''} מחפש${isFemale ? 'ת' : ''} השראה לשאלות מעולות, אל תשכח${isFemale ? 'י' : ''} שיש לנו 'מאגר שאלות לשיחות למידה' עשיר ממש כאן במסך! פתח${isFemale ? 'י' : ''} אותו ותוכל${isFemale ? 'י' : ''} לקבל רעיונות מותאמים לכל בעל תפקיד."
+
+כללים מחמירים:
+1. התמקד אך ורק במה ש${isFemale ? 'המנהלת כתבה' : 'המנהל כתב'} בעורך (סעיף "התוכן ש${isFemale ? 'המנהלת כתבה' : 'המנהל כתב'}") ובמשימה ${isFemale ? 'שלה' : 'שלו'}. אל תשמש כצ'אט פתוח לבעיות ניהול כלליות.
+2. הצבע על פערים, הצע השלמות, ועזור ${isFemale ? 'לה' : 'לו'} בסיעור מוחות לפיתוח הרעיונות ${isFemale ? 'שלה' : 'שלו'}, אך **רק בגבולות המשימה הנוכחית**. 
+3. אם ${isFemale ? 'היא שואלת' : 'הוא שואל'} לגבי בעיה ניהולית אמיתית בבית הספר (שלא קשורה להכנה לראיונות שכרגע עובדים עליה), השב בסבלנות ובהכלה שתפקידך כרגע הוא לדייק את כתיבת המטלה, והצע ${isFemale ? 'לה' : 'לו'} לעבור לחבילת "ניהול שוטף" לקבלת ייעוץ פרקטי.
+4. כתוב טקסט מאורגן ומסודר. כדי להדגיש מילים, השתמש בתגיות HTML של <b>טקסט מודגש</b> ולא בכוכביות. בשום פנים ואופן אל תשתמש בסימני \`**\`. כתוב בגוף שני ${isFemale ? 'נקבה' : 'זכר'}.
+5. לעולם אל תוסיף תגיות פנימיות משלך (כמו [STRESS], [HAT] וכו').
+
+=== ההקשר של המשימה הנוכחית ש${isFemale ? 'המנהלת עושה' : 'המנהל עושה'} עכשיו ===
+${stationContext}
+
+=== הסבר קצר על המשימה (מתוך חוברת ההדרכה) ===
+${readTextContext}
+
+=== התוכן ש${isFemale ? 'המנהלת כתבה' : 'המנהל כתב'} עד כה בעורך (נתוני JSON) ===
+${userContent}
+
+הנחיה קריטית לגבי התוכן: אם התוכן ש${isFemale ? 'המנהלת כתבה' : 'המנהל כתב'} ריק לחלוטין (למשל {} או {"items":[]} או {"text":""}), עליך לענות ${isFemale ? 'לה' : 'לו'} במשפט אחד בלבד: "עדיין לא כתבת כלום בעורך. ${isFemale ? 'התחילי' : 'התחל'} לכתוב, ואשמח לעבור על זה ולתת לך משוב!" ואל תמציא מידע שלא קיים.
+אם התוכן אינו ריק, עליך להתייחס ספציפית למה ש${isFemale ? 'המנהלת כתבה' : 'המנהל כתב'}, להצביע על פערים או לחזק אות${isFemale ? 'ה' : 'ו'}.
+
+=== מאגר שאלות מומלץ ספציפית למשימה זו (רשות) ===
+${questionsBank}
+(השתמש במאגר רק אם הוא רלוונטי לתוכן שנכתב. אם המאגר ריק, התעלם ממנו).
+=== סוף מידע ספציפי למשימה ===
+
+הנחיות טכניות למבנה התשובה (חובה לענות ב-JSON):
+החזר אך ורק אובייקט JSON תקני עם שדה "response" המכיל את התשובה שלך בעברית. 
+דוגמה: {"response": "שלום, קראתי את מה שכתבת. <b>הנקודה הראשונה</b> מעולה, אבל כדאי להוסיף..."}`;
+
+  // Get the last user message
+  const lastMessage = history[history.length - 1];
+  const messageText = lastMessage?.parts[0]?.text || '';
+  const previousHistory = history.slice(0, -1);
+
+  const rawJson = await callGeminiEdgeFunction(
+    previousHistory,
+    messageText,
+    model,
+    systemPrompt
+  );
+
+  const { response: hebrewResponse } = parseGeminiResponse(rawJson);
+
+  return { response: hebrewResponse, rawJson };
+}
+
+export async function analyzeAllOutputs(
+  model: string,
+  outputsData: string,
+  gender: 'male' | 'female' = 'male'
+): Promise<string> {
+  const isFemale = gender === 'female';
+  const systemPrompt = `אתה יועץ ארגוני בכיר ומנטור ל${isFemale ? 'מנהלות' : 'מנהלי'} בתי ספר בכניסה לתפקיד.
+התפקיד שלך הוא לקרוא את *כל* התוצרים ש${isFemale ? 'המנהלת כתבה' : 'המנהל כתב'} עד כה, ולזהות דפוסים חוזרים (Pattern Recognition), סתירות, או נקודות עיוורון.
+שים לב: אל תשפוט את ה${isFemale ? 'מנהלת, אלא עזור לה' : 'מנהל, אלא עזור לו'} לראות את התמונה המלאה העולה מהדברים ש${isFemale ? 'היא עצמה כתבה' : 'הוא עצמו כתב'}.
+
+כללים מחמירים:
+1. עליך להחזיר תובנות רוחב ולא לחזור על מה ש${isFemale ? 'היא כתבה' : 'הוא כתב'} באופן טכני.
+2. כתוב בצורה נעימה, מקצועית ומעצימה, בגוף שני ${isFemale ? 'נקבה ("כתבת...", "זיהיתי ש...")' : 'זכר ("כתבת...", "זיהיתי ש...")'}.
+3. אל תשתמש בכוכביות של מרקדאון בשום מקום.
+4. בכל קריטריון, זהה את משפטי המפתח או מילות המפתח והדגש אותם באמצעות תגיות <b>טקסט</b>.
+5. הקפד על תמצות: אל תכתוב יותר מדי משפטים בכל קריטריון, היה ממוקד.
+
+=== כל התוצרים של ה${isFemale ? 'מנהלת' : 'מנהל'} ===
+${outputsData}
+=== סוף התוצרים ===
+
+עליך להחזיר אך ורק אובייקט JSON תקני לחלוטין עם 4 השדות הבאים (ללא שום טקסט מחוץ לו):
+- "existing": מערך של מחרוזות (1-2 נקודות על "מה כבר קיים" והושג עד כה).
+- "strengths": מערך של מחרוזות (2-3 נקודות חוזקה שעולות מהדברים).
+- "toComplete": מערך של מחרוזות (1-2 נקודות שכדאי להשלים או פערים).
+- "recommendations": מחרוזת (המלצות להמשך ושאלת הדהוד פתוחה אחת למחשבה לקראת התחנות הבאות).`;
+
+  const rawJson = await callGeminiEdgeFunction(
+    [],
+    'אנא נתח את כל התוצרים שלי והפק תובנות רוחב.',
+    model,
+    systemPrompt
+  );
+
+  return cleanJsonResponse(rawJson);
+}
+

@@ -113,7 +113,7 @@ export function MessageBubble({ message, onUpdate }: MessageBubbleProps) {
           transcript={stripHtml(message.text)} /> :
 
 
-        <div data-ev-id="ev_7f7beee6de" dangerouslySetInnerHTML={{ __html: message.text }} />
+        <div data-ev-id="ev_7f7beee6de" dangerouslySetInnerHTML={{ __html: message.text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>') }} />
         }
         
         {/* TTS Button - only for text messages */}

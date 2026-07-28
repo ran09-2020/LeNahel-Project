@@ -11,14 +11,8 @@ import {
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { useAuth } from '@/hooks/useAuth';
-import {
-  getOutputById,
-  getStationById,
-  getToolById,
-  OUTPUTS,
-  type OutputStatus,
-  type OutputDefinition } from
-'@/lib/stationOutputsConfig';
+import { type OutputStatus, type OutputDefinition } from '@/hooks/useStationOutputsConfig';
+import { useStationOutputsConfig } from '@/hooks/useStationOutputsConfig';
 import { ListEditor } from './OutputEditors/ListEditor';
 import { TableEditor } from './OutputEditors/TableEditor';
 import { TextEditor } from './OutputEditors/TextEditor';
@@ -28,6 +22,7 @@ interface OutputWorkspaceProps {
   outputId: string;
   onClose: () => void;
   onNavigate: (outputId: string) => void;
+  onOpenQuestionsBank?: () => void;
 }
 
 interface OutputContent {
@@ -37,8 +32,9 @@ interface OutputContent {
   checkedItems?: number[];
 }
 
-export function OutputWorkspace({ outputId, onClose, onNavigate }: OutputWorkspaceProps) {
+export function OutputWorkspace({ outputId, onClose, onNavigate, onOpenQuestionsBank }: OutputWorkspaceProps) {
   const { user } = useAuth();
+  const { getOutputById, getStationById, getToolById, OUTPUTS, QUESTIONS_BANK } = useStationOutputsConfig();
   const [content, setContent] = useState<OutputContent>({});
   const [status, setStatus] = useState<OutputStatus>('not_started');
   const [isSaving, setIsSaving] = useState(false);
@@ -233,12 +229,23 @@ export function OutputWorkspace({ outputId, onClose, onNavigate }: OutputWorkspa
       <div data-ev-id="ev_7597cf8cad" className="flex-1 overflow-auto p-6 firefox-compact-workspace">
         <div data-ev-id="ev_14d5ee8355" className="mb-6 flex items-start justify-between gap-4">
           <p data-ev-id="ev_f7776fd6fc" className="text-muted-foreground flex-1 min-w-0 firefox-compact-text">{output.description}</p>
-          <MentorButton
-            outputId={output.id}
-            outputTitle={output.title}
-            outputDescription={output.description}
-            stationTitle={station.title} />
-
+          <div className="flex flex-col gap-2 shrink-0 items-end">
+            <MentorButton
+              outputId={output.id}
+              outputTitle={output.title}
+              outputDescription={output.description}
+              stationTitle={station.title}
+              userContent={JSON.stringify(content)} />
+            
+            {onOpenQuestionsBank && (
+              <button 
+                onClick={onOpenQuestionsBank} 
+                className="text-xs font-medium text-amber-600 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 px-2 py-1 rounded transition-colors flex items-center gap-1 border border-amber-200"
+              >
+                <span>💡 מאגר שאלות</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Editor based on type */}
