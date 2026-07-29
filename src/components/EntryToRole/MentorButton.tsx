@@ -3,6 +3,7 @@ import { HelpCircle, X, ChevronRight, ArrowLeft, Bot } from 'lucide-react';
 import { useGenderedText } from '@/hooks/useGenderedText';
 import { useStationOutputsConfig } from '@/hooks/useStationOutputsConfig';
 import { MentorContextualChat } from './MentorContextualChat';
+import { useLocation } from 'react-router';
 
 interface MentorButtonProps {
   outputId: string;
@@ -35,6 +36,7 @@ const MENTOR_KNOWLEDGE: Record<string, {
   example: string;
   start: string;
   continue: string;
+  blindspots?: string;
 }> = {
   '1.1': {
     what: 'מיפוי מקורות זה לעשות סיבוב ולדבר עם כל מי שיכול לספר לך משהו על בית הספר — המנהל היוצא, הסגנית, המזכירה, רכזים. כל אחד יודע דברים שאחרים לא.',
@@ -253,6 +255,9 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
   const [isOpen, setIsOpen] = useState(false);
   const [selectedQuestion, setSelectedQuestion] = useState<QuestionType | null>(null);
   const [initialQuery, setInitialQuery] = useState<string>('');
+  
+  const location = useLocation();
+  const isHybrid = location.pathname.includes('/hybrid');
 
   const knowledge = MENTOR_KNOWLEDGE[outputId];
 
@@ -286,14 +291,14 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
       className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors shrink-0">
 
         <HelpCircle className="w-4 h-4" />
-        <span data-ev-id="ev_7db5e2c70a">עזרה בביצוע</span>
+        <span data-ev-id="ev_7db5e2c70a">עצות למילוי המשימה</span>
       </button>);
 
   }
 
   return (
     <div data-ev-id="ev_22d47301b8" className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div data-ev-id="ev_ecca5aafe3" className="bg-white rounded-2xl max-w-lg w-full max-h-[80vh] overflow-hidden flex flex-col">
+      <div data-ev-id="ev_ecca5aafe3" className={`bg-white rounded-2xl w-full overflow-hidden flex flex-col ${selectedQuestion === 'chat' ? 'max-w-2xl h-[90vh] md:h-[85vh]' : 'max-w-lg max-h-[80vh]'}`}>
         {/* Header */}
         <div data-ev-id="ev_b62a361793" className="bg-amber-500 text-white p-4 flex items-center justify-between">
           <div data-ev-id="ev_6636d808e2" className="flex items-center gap-2">
@@ -303,20 +308,22 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
               </button>
             }
             <HelpCircle className="w-5 h-5" />
-            <h2 data-ev-id="ev_175e6a802a" className="text-lg font-bold">עזרה בביצוע</h2>
+            <h2 data-ev-id="ev_175e6a802a" className="text-lg font-bold">עצות למילוי המשימה</h2>
           </div>
           <button data-ev-id="ev_9de2fdfc75" onClick={handleClose} className="p-2 hover:bg-white/20 rounded-lg">
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Output context */}
-        <div data-ev-id="ev_41b231db09" className="p-3 bg-amber-50 border-b border-amber-200">
-          <div data-ev-id="ev_4f9a72e165" className="text-sm text-amber-800"><strong data-ev-id="ev_53878e2981">תוצר:</strong> {outputTitle}</div>
-        </div>
+        {/* Output context - Only show when NOT in chat mode to save vertical space */}
+        {selectedQuestion !== 'chat' && (
+          <div data-ev-id="ev_41b231db09" className="p-3 bg-amber-50 border-b border-amber-200">
+            <div data-ev-id="ev_4f9a72e165" className="text-sm text-amber-800"><strong data-ev-id="ev_53878e2981">תוצר:</strong> {outputTitle}</div>
+          </div>
+        )}
 
         {/* Content */}
-        <div data-ev-id="ev_bcc6f7a78b" className="flex-1 overflow-auto p-4 flex flex-col">
+        <div data-ev-id="ev_bcc6f7a78b" className={`flex-1 flex flex-col ${selectedQuestion === 'chat' ? 'overflow-hidden p-0' : 'overflow-auto p-4'}`}>
           {selectedQuestion === 'chat' ? (
             <MentorContextualChat 
               stationTitle={stationTitle}
@@ -327,6 +334,7 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
               userContent={userContent}
               initialQuery={initialQuery}
               onClose={handleClose}
+              outputId={outputId}
             />
           ) : !selectedQuestion ? (
           // Question list
@@ -338,13 +346,19 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
             onClick={() => {
               setSelectedQuestion(q.id);
               if (q.id === 'chat') {
-                setInitialQuery('אשמח למשוב על מה שכתבתי');
+                if (!isHybrid) {
+                  setInitialQuery('אשמח למשוב על מה שכתבתי');
+                } else {
+                  setInitialQuery(''); // no auto query for hybrid
+                }
               }
             }}
             className="flex items-center gap-3 p-4 bg-gray-50 hover:bg-amber-50 rounded-xl border border-gray-200 hover:border-amber-300 transition-colors text-right group">
 
                   <span data-ev-id="ev_ce551be9da" className="text-2xl">{q.icon}</span>
-                  <span data-ev-id="ev_74b2ede5b9" className="flex-1 font-medium text-gray-700 group-hover:text-amber-700">{q.label}</span>
+                  <span data-ev-id="ev_74b2ede5b9" className="flex-1 font-medium text-gray-700 group-hover:text-amber-700">
+                    {q.id === 'chat' && isHybrid ? 'להתייעץ עם המנטור' : q.label}
+                  </span>
                   <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-amber-500" />
                 </button>
             )}

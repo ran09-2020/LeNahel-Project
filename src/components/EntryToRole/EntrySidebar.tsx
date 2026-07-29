@@ -7,6 +7,8 @@ import {
 } from '@/hooks/useStationOutputsConfig';
 import { useStationOutputsConfig } from '@/hooks/useStationOutputsConfig';
 import { Json } from '@/integrations/supabase/types';
+import { useLocation, useNavigate } from 'react-router';
+import { ActionPlanModal } from './ActionPlanModal';
 
 interface EntrySidebarProps {
   sidebarOpen: boolean;
@@ -29,6 +31,9 @@ interface CustomLink {
 export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }: EntrySidebarProps) {
   const { user } = useAuth();
   const { STATIONS, OUTPUTS } = useStationOutputsConfig();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isHybrid = location.pathname.includes('/hybrid');
   
   // Progress states
   const [completedOutputsCount, setCompletedOutputsCount] = useState(0);
@@ -50,6 +55,9 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
   const [newLinkTitle, setNewLinkTitle] = useState('');
   const [newLinkUrl, setNewLinkUrl] = useState('');
   const [isAddingLink, setIsAddingLink] = useState(false);
+
+  // Action Plan
+  const [showActionPlanModal, setShowActionPlanModal] = useState(false);
 
   const fetchSidebarData = useCallback(async () => {
     if (!user) return;
@@ -260,6 +268,16 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
             {user?.user_metadata?.full_name || 'מנהל מחובר'}
           </p>
           <p className="text-xs opacity-70 mt-0.5 truncate">{user?.email}</p>
+          
+          {isHybrid && (
+            <button
+              onClick={() => navigate('/menu/hybrid')}
+              className="mt-4 w-full px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg flex items-center justify-center gap-2 transition-colors text-sm font-medium border border-white/30"
+            >
+              <span>לתצוגת ניהול שוטף</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          )}
         </div>
         
         <div className="flex-1 min-h-0 p-2 overflow-y-auto space-y-2">
@@ -491,13 +509,26 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
 
           {/* Questions Bank Button */}
           {onOpenQuestionsBank && (
-            <div className="flex flex-col gap-2 px-1">
+            <div className="flex flex-col gap-2 px-1 mb-2">
               <button 
                 onClick={onOpenQuestionsBank}
                 className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-amber-600 transition-colors text-right w-full"
               >
                 <span className="text-base leading-none">💡</span>
                 מאגר שאלות לשיחות למידה
+              </button>
+            </div>
+          )}
+
+          {/* Action Plan Button - only show if there's enough progress */}
+          {completedOutputsCount >= 25 && (
+            <div className="flex flex-col gap-2 px-1 mt-2 mb-2 pt-2 border-t border-border/30">
+              <button 
+                onClick={() => setShowActionPlanModal(true)}
+                className="flex items-center gap-2 text-sm font-bold text-primary hover:text-primary/80 transition-colors text-right w-full bg-primary/10 p-2 rounded-lg"
+              >
+                <span className="text-base leading-none">🧠</span>
+                מחולל תוכנית 100 הימים
               </button>
             </div>
           )}
@@ -530,6 +561,10 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
           </button>
         </div>
       </aside>
+      
+      {showActionPlanModal && (
+        <ActionPlanModal onClose={() => setShowActionPlanModal(false)} />
+      )}
     </>
   );
 }

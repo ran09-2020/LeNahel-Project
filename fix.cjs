@@ -1,5 +1,9 @@
 const fs = require('fs');
-let c = fs.readFileSync('src/hooks/useStationOutputsConfig.ts', 'utf8');
-c = c.replace(/## \\/g, "## ${g('קח איתך לדרך', 'קחי איתך לדרך')}");
-c = c.replace(/## \r?\n/g, "## ${g('קח איתך לדרך', 'קחי איתך לדרך')}\n");
-fs.writeFileSync('src/hooks/useStationOutputsConfig.ts', c, 'utf8');
+
+const geminiPath = './src/lib/gemini.ts';
+let content = fs.readFileSync(geminiPath, 'utf-8');
+
+content = content.replace(/return \{ response: hebrewResponse, rawJson \};\r?\n\}\r?\n;\r?\n\}/g, 'return { response: hebrewResponse, rawJson };\n}');
+
+fs.writeFileSync(geminiPath, content, 'utf-8');
+console.log('Fixed extra braces');

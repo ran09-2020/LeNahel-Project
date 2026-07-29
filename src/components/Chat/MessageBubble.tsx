@@ -1,13 +1,13 @@
 import { useState, useCallback } from 'react';
-import { MapPin, Volume2, Pause, Pencil, Check, X } from 'lucide-react';
+import { MapPin, Pencil, Check, X, Save } from 'lucide-react';
 import type { Message } from '@/lib/types';
 import { LEARNING_FOCUSES } from '@/lib/constants';
-import { useTextToSpeech } from '@/hooks/useTextToSpeech';
 import { VoiceMessage } from './VoiceMessage';
 
 interface MessageBubbleProps {
   message: Message;
   onUpdate?: (messageId: string, newText: string) => void;
+  onSaveToNotepad?: (text: string) => void;
 }
 
 // המרת ID של מוקד לשם בעברית
@@ -44,28 +44,17 @@ const hatStyles = {
   }
 };
 
-export function MessageBubble({ message, onUpdate }: MessageBubbleProps) {
+
+
+export function MessageBubble({ message, onUpdate, onSaveToNotepad }: MessageBubbleProps) {
   const isBot = message.sender === 'bot';
   // Default to יועץ hat if bot message has no hat specified
   const effectiveHat = isBot ? message.hat || 'יועץ' : message.hat;
   const hatStyle = effectiveHat && hatStyles[effectiveHat];
 
-  const { isSupported, isSpeaking, speak, stop } = useTextToSpeech();
-  const [hasSpoken, setHasSpoken] = useState(false);
-
   // Edit state for user messages
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(message.text);
-
-  const handleSpeak = useCallback(() => {
-    if (isSpeaking) {
-      stop();
-    } else {
-      const plainText = stripHtml(message.text);
-      speak(plainText);
-      setHasSpoken(true);
-    }
-  }, [isSpeaking, message.text, speak, stop]);
 
   const handleEditSave = useCallback(() => {
     if (editText.trim() && onUpdate) {
@@ -116,24 +105,16 @@ export function MessageBubble({ message, onUpdate }: MessageBubbleProps) {
         <div data-ev-id="ev_7f7beee6de" dangerouslySetInnerHTML={{ __html: message.text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>') }} />
         }
         
-        {/* TTS Button - only for text messages */}
-        {isSupported && !message.isVoiceMessage &&
-        <button data-ev-id="ev_a6fbcb7654"
-        onClick={handleSpeak}
-        className={`absolute bottom-2 left-2 p-1.5 rounded-full transition-all ${
-        isSpeaking ?
-        'bg-primary text-white' :
-        'bg-white/80 text-gray-500 hover:text-primary hover:bg-white'}`
-        }
-        title={isSpeaking ? 'עצור השמעה' : 'השמע הודעה'}>
-
-            {isSpeaking ?
-          <Pause className="w-4 h-4" /> :
-
-          <Volume2 className="w-4 h-4" />
-          }
+        {/* Save to Notepad Button */}
+        {onSaveToNotepad && !message.isVoiceMessage && (
+          <button
+            onClick={() => onSaveToNotepad(stripHtml(message.text))}
+            className="absolute bottom-2 left-10 p-1.5 rounded-full bg-white/80 text-amber-600 hover:text-amber-700 hover:bg-white transition-all"
+            title="שמור לפנקס הרשימות"
+          >
+            <Save className="w-4 h-4" />
           </button>
-        }
+        )}
       </div>);
 
   }

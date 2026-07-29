@@ -57,10 +57,9 @@ export function ChatInput({ onSubmit, disabled }: ChatInputProps) {
     }
   };
 
-  // Show interim transcript in placeholder
   const placeholder = isListening ?
   interimTranscript || '🎤 מאזין...' :
-  'ספר/י למנטור על אתגר בבית הספר...';
+  'הקלד/י הודעה...';
 
   return (
     <footer data-ev-id="ev_35da08e662" className="px-5 py-4 bg-white border-t border-black/5 max-md:p-2.5">

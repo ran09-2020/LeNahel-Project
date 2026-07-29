@@ -17,6 +17,8 @@ import { ListEditor } from './OutputEditors/ListEditor';
 import { TableEditor } from './OutputEditors/TableEditor';
 import { TextEditor } from './OutputEditors/TextEditor';
 import { MentorButton } from './MentorButton';
+import { DataAnalyzerModal } from './DataAnalyzerModal';
+import { Bot } from 'lucide-react';
 
 interface OutputWorkspaceProps {
   outputId: string;
@@ -40,6 +42,7 @@ export function OutputWorkspace({ outputId, onClose, onNavigate, onOpenQuestions
   const [isSaving, setIsSaving] = useState(false);
   const [hasChanges, setHasChanges] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [showDataAnalyzer, setShowDataAnalyzer] = useState(false);
 
   const output = getOutputById(outputId);
   const station = output ? getStationById(output.stationId) : null;
@@ -245,6 +248,16 @@ export function OutputWorkspace({ outputId, onClose, onNavigate, onOpenQuestions
                 <span>💡 מאגר שאלות</span>
               </button>
             )}
+            
+            {output.id === '3.6' && (
+              <button 
+                onClick={() => setShowDataAnalyzer(true)}
+                className="text-xs font-medium text-primary hover:text-primary/90 bg-primary/10 hover:bg-primary/20 px-2 py-1 rounded transition-colors flex items-center gap-1 border border-primary/20 mt-1"
+              >
+                <Bot className="w-3.5 h-3.5" />
+                <span>נתח נתונים גולמיים</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -323,6 +336,19 @@ export function OutputWorkspace({ outputId, onClose, onNavigate, onOpenQuestions
           <ArrowLeft className="w-4 h-4" />
         </button>
       </div>
+
+      {showDataAnalyzer && (
+        <DataAnalyzerModal 
+          onClose={() => setShowDataAnalyzer(false)}
+          onAnalyzeComplete={(insights) => {
+            const currentText = content.text || '';
+            const separator = currentText ? '\n\n---\n\n' : '';
+            const newText = currentText + separator + insights;
+            setContent(prev => ({ ...prev, text: newText }));
+            setHasChanges(true);
+          }}
+        />
+      )}
     </div>);
 
 }
