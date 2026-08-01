@@ -45,9 +45,9 @@ export function DashboardSummary({ events, onOpenDashboard }: DashboardSummaryPr
   }, [realEvents]);
 
   return (
-    <div data-ev-id="ev_f85b595cd4" className="bg-white rounded-xl p-4 shadow-sm">
-      <h3 data-ev-id="ev_25d1003915" className="text-lg text-primary font-semibold mb-3 flex items-center gap-2">
-        <i data-ev-id="ev_97ca1e4618" className="fa-solid fa-chart-line" />
+    <div data-ev-id="ev_f85b595cd4" className="py-4">
+      <h3 data-ev-id="ev_25d1003915" className="text-sm text-foreground font-bold mb-3 flex items-center gap-2">
+        <i data-ev-id="ev_97ca1e4618" className="fa-solid fa-chart-line text-primary" />
         החודש שלי
       </h3>
       

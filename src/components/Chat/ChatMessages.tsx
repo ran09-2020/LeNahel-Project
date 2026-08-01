@@ -22,7 +22,7 @@ export function ChatMessages({ messages, isLoading, isSimulator, onUpdateMessage
   return (
     <div data-ev-id="ev_b281854c90"
     ref={containerRef}
-    className="flex-grow p-5 overflow-y-auto flex flex-col gap-4 scroll-smooth">
+    className="flex-grow px-5 py-3 max-md:px-3 max-md:py-2 overflow-y-auto flex flex-col gap-3 scroll-smooth">
 
       {/* Practice Mode Banner */}
       {isSimulator &&

@@ -255,24 +255,24 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
           max-md:fixed max-md:top-0 max-md:right-0 max-md:bottom-0 max-md:w-[85vw] max-md:z-50 max-md:bg-background
           ${sidebarOpen ? 'max-md:translate-x-0' : 'max-md:translate-x-full'}`}
       >
-        <div className="p-4 bg-primary text-white text-center relative">
+        <div className="p-4 bg-background border-b border-border text-center relative">
           <button 
             onClick={closeSidebar}
-            className="md:hidden absolute top-4 left-4 p-1 hover:bg-white/20 rounded-md transition-colors"
+            className="md:hidden absolute top-4 left-4 p-1 text-muted-foreground hover:bg-muted rounded-md transition-colors"
             title="סגור תפריט"
           >
             <X className="w-5 h-5" />
           </button>
-          <h2 className="font-bold text-xl">לנהל.פלוס</h2>
-          <p className="text-sm font-medium mt-1 truncate" title={user?.user_metadata?.full_name || 'משתמש'}>
+          <h2 className="font-bold text-xl text-primary">לנהל.פלוס</h2>
+          <p className="text-sm font-medium mt-1 text-secondary truncate" title={user?.user_metadata?.full_name || 'משתמש'}>
             {user?.user_metadata?.full_name || 'מנהל מחובר'}
           </p>
-          <p className="text-xs opacity-70 mt-0.5 truncate">{user?.email}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 truncate">{user?.email}</p>
           
           {isHybrid && (
             <button
               onClick={() => navigate('/menu/hybrid')}
-              className="mt-4 w-full px-3 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg flex items-center justify-center gap-2 transition-colors text-sm font-medium border border-white/30"
+              className="mt-4 w-full px-3 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg flex items-center justify-center gap-2 transition-colors text-sm font-medium border border-primary/20"
             >
               <span>לתצוגת ניהול שוטף</span>
               <ArrowRight className="w-4 h-4" />
@@ -283,49 +283,49 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
         <div className="flex-1 min-h-0 p-2 overflow-y-auto space-y-2">
           
           {/* Progress Section */}
-          <div>
-            <div className="text-sm font-bold text-muted-foreground mb-2 flex items-center justify-between">
+          <div className="px-1">
+            <div className="text-sm font-bold text-muted-foreground mb-3 flex items-center justify-between">
               ציר ההתקדמות
             </div>
-            <div className="space-y-1">
+            <div className="space-y-3">
               
               {/* Stations Progress */}
-              <div className="bg-muted/30 p-2 px-3 rounded-lg border border-border/50">
-                <div className="flex justify-between items-center mb-1 text-sm font-medium">
-                  <span>{completedStationsCount} מתוך {totalStations} תחנות</span>
+              <div>
+                <div className="flex justify-between items-center mb-1.5 text-xs font-medium">
+                  <span>תחנות ({completedStationsCount}/{totalStations})</span>
                   <span className="text-primary">{Math.round((completedStationsCount / totalStations) * 100)}%</span>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-primary/10 rounded-full h-1.5 overflow-hidden">
                   <div 
-                    className="bg-primary h-2 rounded-full transition-all duration-500 ease-out" 
+                    className="bg-primary h-1.5 rounded-full transition-all duration-500 ease-out" 
                     style={{ width: `${(completedStationsCount / totalStations) * 100}%` }}
                   />
                 </div>
               </div>
 
               {/* Tools Progress */}
-              <div className="bg-muted/30 p-2 px-3 rounded-lg border border-border/50">
-                <div className="flex justify-between items-center mb-1 text-sm font-medium">
-                  <span>{completedToolsCount} מתוך {totalTools} כלים</span>
-                  <span className="text-amber-500">{Math.round((completedToolsCount / totalTools) * 100)}%</span>
+              <div>
+                <div className="flex justify-between items-center mb-1.5 text-xs font-medium">
+                  <span>כלים ({completedToolsCount}/{totalTools})</span>
+                  <span className="text-primary/80">{Math.round((completedToolsCount / totalTools) * 100)}%</span>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-primary/10 rounded-full h-1.5 overflow-hidden">
                   <div 
-                    className="bg-amber-500 h-2 rounded-full transition-all duration-500 ease-out" 
+                    className="bg-primary/80 h-1.5 rounded-full transition-all duration-500 ease-out" 
                     style={{ width: `${(completedToolsCount / totalTools) * 100}%` }}
                   />
                 </div>
               </div>
 
               {/* Outputs Progress */}
-              <div className="bg-muted/30 p-2 px-3 rounded-lg border border-border/50">
-                <div className="flex justify-between items-center mb-1 text-sm font-medium">
-                  <span>{completedOutputsCount} מתוך {totalOutputs} תוצרים</span>
-                  <span className="text-emerald-500">{Math.round((completedOutputsCount / totalOutputs) * 100)}%</span>
+              <div>
+                <div className="flex justify-between items-center mb-1.5 text-xs font-medium">
+                  <span>תוצרים ({completedOutputsCount}/{totalOutputs})</span>
+                  <span className="text-primary/60">{Math.round((completedOutputsCount / totalOutputs) * 100)}%</span>
                 </div>
-                <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
+                <div className="w-full bg-primary/10 rounded-full h-1.5 overflow-hidden">
                   <div 
-                    className="bg-emerald-500 h-2 rounded-full transition-all duration-500 ease-out" 
+                    className="bg-primary/60 h-1.5 rounded-full transition-all duration-500 ease-out" 
                     style={{ width: `${(completedOutputsCount / totalOutputs) * 100}%` }}
                   />
                 </div>
@@ -339,20 +339,20 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
           <div className="flex flex-col gap-2 px-1">
             <button
               onClick={() => setNotepadOpen(!notepadOpen)}
-              className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-indigo-600 transition-colors text-right w-full"
+              className="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-primary transition-colors text-right w-full"
             >
               <BookOpen className="w-4 h-4" />
               פנקס רשימות
             </button>
             
             {notepadOpen && (
-              <div className="bg-white rounded-lg border border-indigo-100 relative flex flex-col mt-1 shadow-sm overflow-hidden">
+              <div className="bg-white rounded-lg border border-primary/20 relative flex flex-col mt-1 shadow-sm overflow-hidden">
                 {activeNoteId && activeNote ? (
                   <div className="p-3 flex flex-col h-64">
-                    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-indigo-50">
+                    <div className="flex items-center gap-2 mb-3 pb-2 border-b border-primary/10">
                       <button 
                         onClick={() => setActiveNoteId(null)}
-                        className="text-muted-foreground hover:text-indigo-600 p-1"
+                        className="text-muted-foreground hover:text-primary p-1"
                         title="חזרה לרשימות"
                       >
                         <ArrowRight className="w-4 h-4" />
@@ -360,7 +360,7 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
                       <input
                         value={activeNote.title}
                         onChange={(e) => updateActiveNote({ title: e.target.value })}
-                        className="flex-1 bg-transparent border-0 font-bold text-indigo-900 focus:ring-0 p-0 text-sm placeholder:text-muted-foreground/50"
+                        className="flex-1 bg-transparent border-0 font-bold text-foreground focus:ring-0 p-0 text-sm placeholder:text-muted-foreground/50"
                         placeholder="כותרת הרשימה..."
                       />
                     </div>
@@ -370,7 +370,7 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
                       placeholder="הקלד כאן... הכל נשמר אוטומטית לענן."
                       className="flex-1 resize-none bg-transparent border-0 focus:ring-0 p-1 text-sm text-foreground leading-relaxed placeholder:text-muted-foreground/60"
                     />
-                    <div className="flex items-center justify-end mt-2 pt-2 border-t border-indigo-50 text-xs text-muted-foreground">
+                    <div className="flex items-center justify-end mt-2 pt-2 border-t border-primary/10 text-xs text-muted-foreground">
                       {isSavingNote ? (
                         <span className="flex items-center gap-1"><RefreshCw className="w-3 h-3 animate-spin" /> שומר...</span>
                       ) : (
@@ -384,7 +384,7 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
                       onClick={() => {
                         handleAddNote();
                       }}
-                      className="w-full text-right p-3 hover:bg-indigo-50/50 transition-colors flex items-center gap-2 text-sm font-medium text-indigo-600 border-b border-indigo-50"
+                      className="w-full text-right p-3 hover:bg-primary/5 transition-colors flex items-center gap-2 text-sm font-medium text-primary border-b border-primary/10"
                     >
                       <Plus className="w-4 h-4" />
                       רשימה חדשה
@@ -394,19 +394,19 @@ export function EntrySidebar({ sidebarOpen, closeSidebar, onOpenQuestionsBank }:
                         אין פתקים.
                       </div>
                     ) : (
-                      <ul className="divide-y divide-indigo-50">
+                      <ul className="divide-y divide-primary/10">
                         {notes.map(note => (
                           <li key={note.id}>
                             <button
                               onClick={() => setActiveNoteId(note.id)}
-                              className="w-full text-right p-3 hover:bg-indigo-50/50 transition-colors flex items-center justify-between group"
+                              className="w-full text-right p-3 hover:bg-primary/5 transition-colors flex items-center justify-between group"
                             >
-                              <div className="flex-1 truncate text-sm font-medium text-indigo-900 pr-2">
+                              <div className="flex-1 truncate text-sm font-medium text-foreground pr-2">
                                 {note.title || 'ללא כותרת'}
                               </div>
                               <div 
                                 onClick={(e) => handleDeleteNote(note.id, e)}
-                                className="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
+                                className="p-1.5 text-muted-foreground hover:text-red-500 hover:bg-red-50 rounded transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100"
                                 title="מחיקה"
                               >
                                 <Trash2 className="w-4 h-4" />

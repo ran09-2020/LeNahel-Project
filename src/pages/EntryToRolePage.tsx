@@ -7,11 +7,13 @@ import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import { ProgressDashboard, OutputWorkspace, OutputsSummary, EntrySidebar, WelcomeModal } from '@/components/EntryToRole';
 import { QuestionsBankModal } from '@/components/Modal/QuestionsBankModal';
 import { ModeExpiredScreen } from '@/components/Admin/ModeExpiredScreen';
+import { useTheme } from '@/hooks/useTheme';
 
 export default function EntryToRolePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const featureFlags = useFeatureFlags();
+  useTheme('theme-entry');
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activeOutputId, setActiveOutputId] = useState<string | null>(null);
@@ -99,35 +101,40 @@ export default function EntryToRolePage() {
       {/* Main Content */}
       <main data-ev-id="ev_b48790acec" className="flex-1 flex flex-col min-w-0">
         {/* Header & View Tabs */}
-        <header data-ev-id="ev_470ee5f1e8" className="bg-gradient-to-l from-amber-500/10 to-amber-500/5 flex flex-col border-b border-border">
-          <div className="px-4 pt-3 flex items-start justify-between">
-            <div data-ev-id="ev_f7d069c346" className="flex items-start gap-3">
+        <header data-ev-id="ev_470ee5f1e8" className="bg-gradient-to-l from-primary/10 to-primary/5 flex flex-col border-b border-border transition-all">
+          <div className={`px-4 flex justify-between ${activeOutputId ? 'py-2 items-center' : 'pt-3 items-start'}`}>
+            <div data-ev-id="ev_f7d069c346" className={`flex gap-3 ${activeOutputId ? 'items-center' : 'items-start'}`}>
               <button data-ev-id="ev_5e86d75983"
               onClick={handleMenuToggle}
-              className="md:hidden p-2 rounded-lg hover:bg-muted mt-1">
-                <Menu className="w-5 h-5" />
+              className={`md:hidden p-2 rounded-lg hover:bg-muted ${activeOutputId ? '' : 'mt-1'}`}>
+                <Menu className="w-5 h-5 text-primary" />
               </button>
               <div className="flex flex-col items-start gap-1">
                 <div data-ev-id="ev_3762c4a48f" className="cursor-pointer hover:opacity-80 transition-opacity" onClick={() => navigate('/')} title="חזרה לתפריט הראשי">
-                  <h1 data-ev-id="ev_cebccb2f74" className="font-bold text-2xl text-foreground">להכנס נכון</h1>
-                  <p data-ev-id="ev_912836566d" className="text-sm text-muted-foreground mt-0.5">מסלול ליווי למנהלים חדשים</p>
-                  <p className="text-xs text-muted-foreground/70">מאת: ד"ר זיו גלעד ורענן ארבל</p>
+                  <h1 data-ev-id="ev_cebccb2f74" className={`font-bold text-foreground transition-all ${activeOutputId ? 'text-lg' : 'text-2xl'}`}>להכנס נכון</h1>
+                  {!activeOutputId && (
+                    <>
+                      <p data-ev-id="ev_912836566d" className="text-sm text-muted-foreground mt-0.5">מסלול ליווי למנהלים חדשים</p>
+                      <p className="text-xs text-muted-foreground/70 hidden sm:block">מאת: ד"ר זיו גלעד ורענן ארבל</p>
+                    </>
+                  )}
                 </div>
-                
-                <button 
-                  onClick={() => setShowWelcomeModal(true)}
-                  className="mt-1 px-3 py-1 text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-md transition-colors border border-amber-200"
-                >
-                  פתיח והנחיות עבודה
-                </button>
+                {!activeOutputId && (
+                  <button 
+                    onClick={() => setShowWelcomeModal(true)}
+                    className="mt-1 px-3 py-1 text-xs font-medium bg-primary/10 text-primary hover:bg-primary/20 rounded-md transition-colors border border-primary/20"
+                  >
+                    פתיח והנחיות עבודה
+                  </button>
+                )}
               </div>
             </div>
             
             {featureFlags.currentModule === 'both' &&
             <button data-ev-id="ev_4743539fbf"
             onClick={() => navigate('/menu/hybrid')}
-            className="px-3 py-1.5 text-sm border border-amber-200 bg-white/50 rounded-lg hover:bg-white flex items-center gap-2">
-              <span data-ev-id="ev_4587402be3">ניהול שוטף</span>
+            className={`px-3 py-1.5 text-sm border border-primary/20 bg-white/50 rounded-lg hover:bg-white flex items-center gap-2 text-primary ${activeOutputId ? 'scale-90 origin-left' : ''}`}>
+              <span data-ev-id="ev_4587402be3" className="hidden sm:inline">ניהול שוטף</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             }
@@ -140,7 +147,7 @@ export default function EntryToRolePage() {
             onClick={() => setActiveView('dashboard')}
             className={`pb-2.5 px-1 text-sm font-medium transition-colors border-b-2 ${
             activeView === 'dashboard' ?
-            'border-amber-500 text-amber-700' :
+            'border-primary text-primary' :
             'border-transparent text-muted-foreground hover:text-foreground border-b-transparent hover:border-border'}`
             }>
                 דשבורד התקדמות
@@ -149,7 +156,7 @@ export default function EntryToRolePage() {
             onClick={() => setActiveView('summary')}
             className={`pb-2.5 px-1 text-sm font-medium transition-colors border-b-2 ${
             activeView === 'summary' ?
-            'border-amber-500 text-amber-700' :
+            'border-primary text-primary' :
             'border-transparent text-muted-foreground hover:text-foreground border-b-transparent hover:border-border'}`
             }>
                 סיכום תוצרים

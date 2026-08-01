@@ -25,21 +25,21 @@ function stripHtml(html: string): string {
 
 const hatStyles = {
   'מאמן': {
-    bg: 'bg-coach-bg',
-    border: 'border-coach-border',
-    badge: 'bg-coach',
+    bg: 'bg-blue-50/80',
+    border: 'border-blue-100',
+    badge: 'bg-blue-100 text-blue-700 border-blue-200',
     label: '🎯 מאמן'
   },
   'יועץ': {
-    bg: 'bg-consultant-bg',
-    border: 'border-consultant-border',
-    badge: 'bg-consultant',
+    bg: 'bg-green-50/80',
+    border: 'border-green-100',
+    badge: 'bg-green-100 text-green-700 border-green-200',
     label: '💡 יועץ'
   },
   'מלמד': {
-    bg: 'bg-teacher-bg',
-    border: 'border-teacher-border',
-    badge: 'bg-teacher',
+    bg: 'bg-purple-50/80',
+    border: 'border-purple-100',
+    badge: 'bg-purple-100 text-purple-700 border-purple-200',
     label: '📚 מלמד'
   }
 };
@@ -72,16 +72,13 @@ export function MessageBubble({ message, onUpdate, onSaveToNotepad }: MessageBub
 
   if (isBot) {
     return (
-      <div data-ev-id="ev_3eb092f3ca"
-      className={`${baseClasses} self-start rounded-tr-sm ${
-      hatStyle ?
-      `${hatStyle.bg} ${hatStyle.border} border` :
-      'bg-bot-msg text-text-main'}`
-      }>
-
+      <div data-ev-id="ev_6983796d19" className={`${baseClasses} self-start relative
+        ${hatStyle ? `${hatStyle.bg} border ${hatStyle.border}` : 'bg-bot-msg text-text-main'}
+        rounded-2xl rounded-tr-sm shadow-sm border border-gray-100/50
+      `}>
         {hatStyle &&
         <div data-ev-id="ev_40eace9b03"
-        className={`absolute -top-2.5 right-5 text-xs px-2.5 py-0.5 rounded-xl font-bold shadow-sm z-10 text-white flex items-center gap-1 ${hatStyle.badge}`}>
+        className={`absolute -top-2.5 right-5 text-xs px-2.5 py-0.5 rounded-xl font-semibold shadow-sm z-10 flex items-center gap-1 border ${hatStyle.badge}`}>
 
             {hatStyle.label}
             {message.focus &&
@@ -123,7 +120,7 @@ export function MessageBubble({ message, onUpdate, onSaveToNotepad }: MessageBub
   const canEdit = !isBot && !message.isVoiceMessage && onUpdate;
 
   return (
-    <div data-ev-id="ev_5508851479" className={`${baseClasses} self-end bg-user-msg text-user-msg-text rounded-tl-sm group`}>
+    <div data-ev-id="ev_5508851479" className={`${baseClasses} self-end bg-user-msg text-user-msg-text rounded-2xl rounded-tl-sm group`}>
       {message.isVoiceMessage && message.audioUrl ?
       <VoiceMessage
         audioUrl={message.audioUrl}

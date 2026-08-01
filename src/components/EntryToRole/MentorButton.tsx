@@ -288,7 +288,7 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
     return (
       <button data-ev-id="ev_cfbc71c099"
       onClick={() => setIsOpen(true)}
-      className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors shrink-0">
+      className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors shrink-0 shadow-sm">
 
         <HelpCircle className="w-4 h-4" />
         <span data-ev-id="ev_7db5e2c70a">עצות למילוי המשימה</span>
@@ -298,9 +298,9 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
 
   return (
     <div data-ev-id="ev_22d47301b8" className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div data-ev-id="ev_ecca5aafe3" className={`bg-white rounded-2xl w-full overflow-hidden flex flex-col ${selectedQuestion === 'chat' ? 'max-w-2xl h-[90vh] md:h-[85vh]' : 'max-w-lg max-h-[80vh]'}`}>
+      <div data-ev-id="ev_ecca5aafe3" className={`bg-white rounded-2xl shadow-2xl w-full overflow-hidden flex flex-col ${selectedQuestion === 'chat' ? 'max-w-4xl h-[90vh] md:h-[85vh]' : 'max-w-lg max-h-[80vh]'}`}>
         {/* Header */}
-        <div data-ev-id="ev_b62a361793" className="bg-amber-500 text-white p-4 flex items-center justify-between">
+        <div data-ev-id="ev_b62a361793" className="bg-primary text-white p-4 flex items-center justify-between border-b border-primary/10">
           <div data-ev-id="ev_6636d808e2" className="flex items-center gap-2">
             {selectedQuestion &&
             <button data-ev-id="ev_0afdec6757" onClick={handleBack} className="p-1 hover:bg-white/20 rounded-lg ml-2">
@@ -316,9 +316,9 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
         </div>
 
         {/* Output context - Only show when NOT in chat mode to save vertical space */}
-        {selectedQuestion !== 'chat' && (
-          <div data-ev-id="ev_41b231db09" className="p-3 bg-amber-50 border-b border-amber-200">
-            <div data-ev-id="ev_4f9a72e165" className="text-sm text-amber-800"><strong data-ev-id="ev_53878e2981">תוצר:</strong> {outputTitle}</div>
+        {selectedQuestion !== 'chat' && outputTitle && (
+          <div data-ev-id="ev_41b231db09" className="p-3 bg-secondary/10 border-b border-secondary/20">
+            <div data-ev-id="ev_4f9a72e165" className="text-sm text-secondary"><strong data-ev-id="ev_53878e2981">💡:</strong> {outputTitle}</div>
           </div>
         )}
 
@@ -366,7 +366,7 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
           ) : (
           // Answer view
           <div data-ev-id="ev_058af8b40d" className="flex flex-col gap-4">
-              <div data-ev-id="ev_f662f98e23" className="flex items-center gap-2 text-amber-600 font-medium">
+              <div data-ev-id="ev_f662f98e23" className="flex items-center gap-2 text-primary font-medium">
                 <span data-ev-id="ev_609b917e16" className="text-xl">{QUESTIONS.find((q) => q.id === selectedQuestion)?.icon}</span>
                 <span data-ev-id="ev_af2e692a2d">{QUESTIONS.find((q) => q.id === selectedQuestion)?.label}</span>
               </div>
@@ -382,7 +382,7 @@ export function MentorButton({ outputId, outputTitle, outputDescription, station
               {/* Back button */}
               <button data-ev-id="ev_a7c82b5f6c"
             onClick={handleBack}
-            className="flex items-center justify-center gap-2 mt-4 px-4 py-3 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-xl transition-colors font-medium">
+            className="flex items-center justify-center gap-2 mt-4 px-4 py-3 bg-secondary/10 hover:bg-secondary/20 text-secondary rounded-xl transition-colors font-medium">
 
                 <ArrowLeft className="w-4 h-4" />
                 <span data-ev-id="ev_be3f7c03a5">חזרה לרשימת העזרה</span>

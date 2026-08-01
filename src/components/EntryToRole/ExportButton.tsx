@@ -229,7 +229,7 @@ export function ExportButton() {
     <>
       <button data-ev-id="ev_18a44b7942"
       onClick={() => setShowPreview(true)}
-      className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors flex items-center gap-2">
+      className="px-4 py-2 bg-primary/10 text-primary border border-primary/20 rounded-lg hover:bg-primary/20 transition-colors flex items-center gap-2">
 
         <Download className="w-4 h-4" />
         <span data-ev-id="ev_3a9ab8ca86">ייצוא</span>
@@ -240,7 +240,7 @@ export function ExportButton() {
       <div data-ev-id="ev_2e7278a82c" className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div data-ev-id="ev_31212f27c7" className="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden flex flex-col">
             {/* Header */}
-            <div data-ev-id="ev_25ca3cad40" className="bg-amber-500 text-white p-4 flex items-center justify-between">
+            <div data-ev-id="ev_25ca3cad40" className="bg-primary text-primary-foreground p-4 flex items-center justify-between">
               <div data-ev-id="ev_4d2d72e2a4" className="flex items-center gap-2">
                 <FileText className="w-5 h-5" />
                 <h2 data-ev-id="ev_d9384b5b41" className="text-lg font-bold">ייצוא תוצרים</h2>
@@ -395,8 +395,8 @@ export function ExportButton() {
             </div>
 
             {/* Footer with export options */}
-            <div data-ev-id="ev_814e4b1923" className="p-4 border-t flex items-center justify-end gap-2">
-              <button data-ev-id="ev_5d4acdbc0d"
+            <div data-ev-id="ev_84fcf1f298" className="p-4 border-t bg-gray-50 flex items-center justify-end gap-2">
+              <button data-ev-id="ev_4d4ef79ca9"
             onClick={() => setShowPreview(false)}
             className="px-4 py-2 border border-border rounded-lg hover:bg-muted transition-colors">
 
@@ -422,7 +422,7 @@ export function ExportButton() {
               <button data-ev-id="ev_bd59b749c0"
             onClick={handleExportPDF}
             disabled={isExporting}
-            className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 disabled:opacity-50 transition-colors flex items-center gap-2">
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 disabled:opacity-50 transition-colors flex items-center gap-2">
 
                 {isExporting && exportType === 'pdf' ?
               <>

@@ -21,7 +21,7 @@ export function QuickReplies({ onSelect, disabled, replies, variant = 'default' 
     : "bg-white border border-secondary text-secondary hover:bg-secondary hover:text-white";
   
   return (
-    <div data-ev-id="ev_725533c261" className="px-4 py-2 flex gap-2 flex-wrap justify-center max-md:px-1.5 max-md:py-1.5 max-md:gap-1.5">
+    <div data-ev-id="ev_725533c261" className="px-4 py-1.5 flex gap-1.5 flex-wrap justify-center max-md:px-2 max-md:py-1 max-md:gap-1.5">
       {items.map((reply) =>
       <button data-ev-id="ev_644233e452"
       key={reply.text}

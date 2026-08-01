@@ -33,7 +33,7 @@ export function ChatHeader({
   const navigate = useNavigate();
 
   return (
-    <header data-ev-id="ev_48cf054c36" className="px-6 py-4 border-b border-black/5 flex justify-between items-center bg-white/90 max-md:px-3 max-md:pt-4 max-md:pb-2.5 overflow-hidden">
+    <header data-ev-id="ev_48cf054c36" className="px-6 py-5 border-b border-black/5 flex justify-between items-center bg-white/90 max-md:px-3 max-md:py-4 z-50">
       <div data-ev-id="ev_94d17ae6c6" className="flex items-center gap-3 max-md:gap-2 min-w-0">
         {/* Mobile Menu Toggle */}
         <button data-ev-id="ev_f651c01402"

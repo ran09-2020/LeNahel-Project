@@ -26,19 +26,19 @@ export function ObservationWidget({ observations, onAddNew, onViewAll }: Observa
   const recentObs = observations.slice(-3).reverse();
 
   return (
-    <div data-ev-id="ev_b0683308f5" className="bg-white rounded-xl p-4 shadow-sm">
+    <div data-ev-id="ev_b0683308f5" className="py-4">
       {/* Header */}
       <div data-ev-id="ev_c6a8516548" className="flex items-center justify-between mb-3">
-        <h3 data-ev-id="ev_b960b805f2" className="text-lg text-primary font-semibold flex items-center gap-2">
-          <Eye className="w-5 h-5" />
+        <h3 data-ev-id="ev_b960b805f2" className="text-sm text-foreground font-bold flex items-center gap-2">
+          <Eye className="w-4 h-4 text-primary" />
           תצפיות
         </h3>
         <button data-ev-id="ev_358e994800"
         onClick={onAddNew}
-        className="text-primary hover:bg-primary/10 p-1.5 rounded-lg transition-colors"
+        className="text-muted-foreground hover:text-primary hover:bg-muted p-1 rounded transition-colors"
         title="תצפית חדשה">
 
-          <Plus className="w-5 h-5" />
+          <Plus className="w-4 h-4" />
         </button>
       </div>
       

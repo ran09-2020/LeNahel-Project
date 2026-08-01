@@ -24,10 +24,10 @@ export function TextEditor({
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
       rows={6}
-      className={`w-full px-4 py-3 border rounded-lg resize-y focus:outline-none focus:ring-2 transition-colors ${
+      className={`w-full px-4 py-3 rounded-xl resize-y focus:outline-none transition-all shadow-sm ${
       hasMaxLength ?
-      'border-destructive focus:ring-destructive/50' :
-      'border-border focus:ring-primary/50'}`
+      'bg-red-50 border border-red-300 focus:bg-white focus:border-red-500 focus:shadow-md' :
+      'bg-gray-50 border border-transparent focus:bg-white focus:border-primary/50 focus:shadow-md'}`
       } />
 
       

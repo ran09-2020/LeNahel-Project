@@ -62,7 +62,7 @@ export function ChatInput({ onSubmit, disabled }: ChatInputProps) {
   'הקלד/י הודעה...';
 
   return (
-    <footer data-ev-id="ev_35da08e662" className="px-5 py-4 bg-white border-t border-black/5 max-md:p-2.5">
+    <footer data-ev-id="ev_35da08e662" className="px-5 py-3 bg-white border-t border-black/5 max-md:px-3 max-md:py-2">
       <form data-ev-id="ev_34109c4e38" onSubmit={handleSubmit} className="flex gap-2 items-end">
         <textarea data-ev-id="ev_e9379ed8ea"
         ref={textareaRef}
@@ -73,10 +73,10 @@ export function ChatInput({ onSubmit, disabled }: ChatInputProps) {
         autoComplete="off"
         disabled={disabled || isListening}
         rows={1}
-        className={`flex-grow px-5 py-3 border rounded-2xl text-base outline-none transition-all resize-none leading-relaxed ${
+        className={`flex-grow px-5 py-3 border rounded-2xl text-base outline-none transition-all resize-none leading-relaxed shadow-sm ${
         isListening ?
         'border-red-400 bg-red-50/50' :
-        'border-gray-300 focus:border-primary'} disabled:opacity-50`
+        'bg-gray-50 border-gray-200 focus:bg-white focus:border-primary/50 focus:shadow-md'} disabled:opacity-50`
         } />
 
 

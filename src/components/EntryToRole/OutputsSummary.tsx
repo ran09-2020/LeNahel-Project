@@ -335,7 +335,7 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
   if (isLoading) {
     return (
       <div data-ev-id="ev_e20fac03ab" className="flex items-center justify-center h-64">
-        <div data-ev-id="ev_3438116358" className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500" />
+        <div data-ev-id="ev_3438116358" className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>);
 
   }
@@ -343,7 +343,7 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
   return (
     <div data-ev-id="ev_27a3aec013" className="max-w-4xl mx-auto p-4 flex flex-col gap-6">
       {/* Header */}
-      <div data-ev-id="ev_2028544c63" className="bg-gradient-to-l from-amber-500/10 to-amber-500/5 rounded-2xl p-6">
+      <div data-ev-id="ev_2028544c63" className="bg-gradient-to-l from-primary/10 to-primary/5 rounded-2xl p-6">
         <div data-ev-id="ev_9552c34f9d" className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-4">
           <div data-ev-id="ev_c4e5184cb7">
             <h1 data-ev-id="ev_26b7e9bacd" className="text-2xl font-bold text-foreground">סיכום כל התוצרים</h1>
@@ -355,7 +355,7 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
             <button
               onClick={handleAnalyzeOutputs}
               disabled={isAnalyzing || hasContentCount === 0}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 whitespace-nowrap"
+              className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-colors disabled:opacity-50 whitespace-nowrap"
             >
               <Sparkles className="w-4 h-4" />
               <span>{isAnalyzing ? 'מנתח נתונים...' : 'נתח את כל התוצרים שלי'}</span>
@@ -363,7 +363,7 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
             {savedInsights.length > 0 && (
               <button
                 onClick={() => setShowHistory(true)}
-                className="flex items-center gap-2 px-4 py-2 border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 transition-colors whitespace-nowrap"
+                className="flex items-center gap-2 px-4 py-2 border border-primary/20 text-primary rounded-lg hover:bg-primary/5 transition-colors whitespace-nowrap"
               >
                 <Save className="w-4 h-4" />
                 <span>היסטוריית תובנות</span>
@@ -375,14 +375,14 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
       </div>
 
       {aiInsight && (
-        <div className="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 relative">
+        <div className="bg-primary/5 border border-primary/20 rounded-2xl p-6 relative">
           <button 
             onClick={() => setAiInsight(null)}
-            className="absolute top-4 left-4 p-2 text-indigo-400 hover:text-indigo-600 rounded-full hover:bg-indigo-100/50 transition-colors"
+            className="absolute top-4 left-4 p-2 text-primary/60 hover:text-primary rounded-full hover:bg-primary/10 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-2 text-indigo-700 font-bold mb-4">
+          <div className="flex items-center gap-2 text-primary font-bold mb-4">
             <Sparkles className="w-5 h-5" />
             <h2>תובנות רוחב מהמנטור</h2>
           </div>
@@ -391,7 +391,7 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
           </div>
           <button
             onClick={handleSaveInsight}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:brightness-110 transition-colors"
           >
             <Save className="w-4 h-4" />
             <span>שמור דוח תובנות זה</span>
@@ -400,15 +400,15 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
       )}
 
       {showHistory && savedInsights.length > 0 && (
-        <div className="bg-white rounded-2xl border p-6 relative">
+        <div className="bg-white rounded-2xl border border-border p-6 relative">
           <button 
             onClick={() => setShowHistory(false)}
-            className="absolute top-4 left-4 p-2 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors"
+            className="absolute top-4 left-4 p-2 text-muted-foreground hover:text-foreground rounded-full hover:bg-muted transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
-          <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
-            <Save className="w-5 h-5 text-indigo-600" />
+          <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-foreground">
+            <Save className="w-5 h-5 text-primary" />
             היסטוריית תובנות ששמרת
           </h2>
           <div className="flex flex-col gap-4">
@@ -416,7 +416,7 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
               const isExpanded = expandedInsights.has(insight.id);
               return (
                 <div key={insight.id} className="bg-gray-50 rounded-xl border relative overflow-hidden group">
-                  <div className="w-full flex items-center justify-between hover:bg-gray-100 transition-colors">
+                  <div className="w-full flex items-center justify-between hover:bg-white transition-colors">
                     <button
                       onClick={() => {
                         setExpandedInsights(prev => {
@@ -428,10 +428,10 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
                       }}
                       className="flex-1 p-4 flex items-center justify-between text-right"
                     >
-                      <div className="font-medium text-indigo-900">
+                      <div className="font-medium text-primary">
                         דוח תובנות מ- {insight.date}
                       </div>
-                      {isExpanded ? <ChevronUp className="w-5 h-5 text-gray-500" /> : <ChevronDown className="w-5 h-5 text-gray-500" />}
+                      {isExpanded ? <ChevronUp className="w-5 h-5 text-muted-foreground" /> : <ChevronDown className="w-5 h-5 text-muted-foreground" />}
                     </button>
                     
                     <button
@@ -466,11 +466,11 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
           ).length;
 
           return (
-            <div data-ev-id="ev_ad341a12c3" key={station.id} className="bg-card rounded-xl border overflow-hidden">
+            <div data-ev-id="ev_ad341a12c3" key={station.id} className="bg-card rounded-xl border border-border overflow-hidden">
               {/* Station Header */}
-              <div data-ev-id="ev_f0ed1dad52" className="bg-amber-50 border-b border-amber-200 p-4">
+              <div data-ev-id="ev_f0ed1dad52" className="bg-primary/5 border-b border-primary/10 p-4">
                 <div data-ev-id="ev_f864d72568" className="flex items-center gap-3">
-                  <div data-ev-id="ev_072a28dedf" className="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-sm">
+                  <div data-ev-id="ev_072a28dedf" className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm">
                     {station.id}
                   </div>
                   <div data-ev-id="ev_6fea49304a" className="flex-1">
@@ -483,60 +483,62 @@ export function OutputsSummary({ onOpenOutput }: OutputsSummaryProps) {
               </div>
 
               {/* Outputs List */}
-              <div data-ev-id="ev_a789f48b58" className="divide-y">
-                {stationOutputs.map((output) => {
-                  const userOutput = userOutputs.get(output.id);
-                  const status = userOutput?.status ?? 'not_started';
-                  const isExpanded = expandedOutputs.has(output.id);
-                  const hasContent =
-                  userOutput?.content && Object.keys(userOutput.content).length > 0;
+              <div data-ev-id="ev_a789f48b58" className="p-4 bg-muted/10">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {stationOutputs.map((output) => {
+                    const userOutput = userOutputs.get(output.id);
+                    const status = userOutput?.status ?? 'not_started';
+                    const isExpanded = expandedOutputs.has(output.id);
+                    const hasContent =
+                    userOutput?.content && Object.keys(userOutput.content).length > 0;
 
-                  return (
-                    <div data-ev-id="ev_1bb0d22fc8" key={output.id}>
-                      {/* Output Header */}
-                      <button data-ev-id="ev_79f60dce88"
-                      onClick={() => hasContent && toggleOutput(output.id)}
-                      className={`w-full p-4 flex items-center gap-3 text-right transition-colors ${
-                      hasContent ? 'hover:bg-muted/50 cursor-pointer' : 'cursor-default'}`
-                      }>
-
-                        {status === 'complete' ?
-                        <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" /> :
+                    return (
+                      <div data-ev-id="ev_1bb0d22fc8" key={output.id} className="flex flex-col">
+                        {/* Output Header */}
+                        <button data-ev-id="ev_79f60dce88"
+                        onClick={() => hasContent && toggleOutput(output.id)}
+                        className={`rounded-xl border text-right transition-all block p-0 w-full hover:-translate-y-0.5 hover:shadow-md ${
+                        status === 'complete' ?
+                        'bg-green-50 border-green-200 hover:bg-green-100 shadow-sm' :
                         status === 'in_progress' ?
-                        <Clock className="w-5 h-5 text-amber-600 shrink-0" /> :
+                        'bg-primary/5 border-primary/20 hover:bg-primary/10 shadow-sm' :
+                        'bg-white border-border hover:bg-muted/50'}`
+                        }>
+                          <div className="p-3 flex items-start gap-3 h-full">
+                            {status === 'complete' ?
+                            <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0 mt-0.5" /> :
+                            status === 'in_progress' ?
+                            <Clock className="w-5 h-5 text-primary shrink-0 mt-0.5" /> :
+                            <Circle className="w-5 h-5 text-muted-foreground shrink-0 mt-0.5" />
+                            }
 
-                        <Circle className="w-5 h-5 text-muted-foreground shrink-0" />
-                        }
+                            <div data-ev-id="ev_bb8bb36651" className="flex-1 min-w-0">
+                              <div data-ev-id="ev_d32584517c" className="font-medium text-sm">{output.title}</div>
+                              <div data-ev-id="ev_557fa83963" className="text-xs text-muted-foreground">
+                                {output.description}
+                              </div>
+                            </div>
 
-                        <div data-ev-id="ev_bb8bb36651" className="flex-1">
-                          <div data-ev-id="ev_d32584517c" className="font-medium text-sm">{output.title}</div>
-                          <div data-ev-id="ev_557fa83963" className="text-xs text-muted-foreground">
-                            {output.description}
+                            {hasContent &&
+                            <div data-ev-id="ev_4129ad448d" className="text-muted-foreground mt-0.5 shrink-0">
+                                {isExpanded ?
+                              <ChevronUp className="w-5 h-5" /> :
+                              <ChevronDown className="w-5 h-5" />
+                              }
+                              </div>
+                            }
                           </div>
-                        </div>
+                        </button>
 
-                        {hasContent &&
-                        <div data-ev-id="ev_4129ad448d" className="text-muted-foreground">
-                            {isExpanded ?
-                          <ChevronUp className="w-5 h-5" /> :
-
-                          <ChevronDown className="w-5 h-5" />
-                          }
-                          </div>
-                        }
-                      </button>
-
-                      {/* Expanded Content */}
-                      {isExpanded && userOutput?.content &&
-                      <div data-ev-id="ev_ea047acb2d" className="px-4 pb-4 mr-8 bg-gray-50 border-t">
-                          <div data-ev-id="ev_652d91ac6b" className="p-3 text-sm text-gray-700">
+                        {/* Expanded Content */}
+                        {isExpanded && userOutput?.content &&
+                        <div data-ev-id="ev_ea047acb2d" className="mt-2 bg-white rounded-xl border p-3 text-sm shadow-inner overflow-auto">
                             {renderContent(userOutput.content)}
                           </div>
-                        </div>
-                      }
-                    </div>);
-
-                })}
+                        }
+                      </div>);
+                  })}
+                </div>
               </div>
             </div>);
 

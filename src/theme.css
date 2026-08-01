@@ -2,33 +2,72 @@
  * ⚠️ THEME CONFIGURATION — Tailwind v4
  * מנהל.פלוס - צבעים וסגנונות
  */
+@layer base {
+  :root, .theme-ongoing {
+    --color-primary: #1e3a5f;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #55828b;
+    --color-secondary-foreground: #ffffff;
+    --color-accent: #d1bfae;
+    --color-accent-foreground: #2c3e50;
+    --color-user-msg: #1e3a5f;
+    --color-user-msg-text: #ffffff;
+  }
+
+  /* ACTIVE THEME: Ocean Teal / Mint */
+  .theme-entry {
+    --color-primary: #0f766e; /* Deep Teal */
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #2dd4bf; /* Bright Teal/Mint */
+    --color-secondary-foreground: #ffffff;
+    --color-accent: #ccfbf1; /* Mint Wash */
+    --color-accent-foreground: #2c3e50;
+    --color-user-msg: #0f766e;
+    --color-user-msg-text: #ffffff;
+  }
+
+  /* OPTION: Terracotta 
+  .theme-entry {
+    --color-primary: #b35c44;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #d88f7b;
+    --color-secondary-foreground: #ffffff;
+    --color-accent: #f4e6e0;
+    --color-accent-foreground: #2c3e50;
+    --color-user-msg: #b35c44;
+    --color-user-msg-text: #ffffff;
+  }
+  */
+
+  /* OPTION: Sage Green 
+  .theme-entry {
+    --color-primary: #4b6b5d;
+    --color-primary-foreground: #ffffff;
+    --color-secondary: #8da99f;
+    --color-secondary-foreground: #ffffff;
+    --color-accent: #e8ceb5;
+    --color-accent-foreground: #2c3e50;
+    --color-user-msg: #4b6b5d;
+    --color-user-msg-text: #ffffff;
+  }
+  */
+}
+
 @theme {
-	/* Primary Colors */
+	/* Initialize the custom colors for Tailwind to generate utility classes */
 	--color-primary: #1e3a5f;
 	--color-primary-foreground: #ffffff;
-
-	/* Secondary Colors */
 	--color-secondary: #55828b;
 	--color-secondary-foreground: #ffffff;
-
-	/* Accent */
 	--color-accent: #d1bfae;
 	--color-accent-foreground: #2c3e50;
-
-	/* Background */
 	--color-background: #f0f4f8;
 	--color-chat-bg: #ffffff;
-
-	/* Text */
 	--color-text-main: #2c3e50;
 	--color-text-light: #7f8c8d;
-
-	/* Messages */
 	--color-bot-msg: #eaf1f8;
 	--color-user-msg: #1e3a5f;
 	--color-user-msg-text: #ffffff;
-
-	/* Status Colors */
 	--color-danger: #e74c3c;
 	--color-warning: #f39c12;
 	--color-success: #27ae60;

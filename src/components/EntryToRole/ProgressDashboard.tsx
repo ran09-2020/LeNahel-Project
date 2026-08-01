@@ -94,7 +94,7 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
   if (isLoading) {
     return (
       <div data-ev-id="ev_58c13a408f" className="flex items-center justify-center h-64">
-        <div data-ev-id="ev_8081529bc3" className="animate-spin rounded-full h-8 w-8 border-b-2 border-amber-500" />
+        <div data-ev-id="ev_8081529bc3" className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
       </div>);
 
   }
@@ -119,11 +119,11 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
                 <div className="w-full p-4 flex items-center gap-4">
                   {/* Station number */}
                 <div data-ev-id="ev_47838d9dda"
-                className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold ${
+                className={`w-10 h-10 rounded-full flex items-center justify-center text-lg font-bold shadow-sm ${
                 progress.percentage === 100 ?
                 'bg-green-100 text-green-700' :
                 progress.percentage > 0 ?
-                'bg-amber-100 text-amber-600' :
+                'bg-primary/10 text-primary' :
                 'bg-muted text-muted-foreground'}`
                 }>
 
@@ -154,15 +154,15 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
               {isExpanded &&
               <div data-ev-id="ev_ee895a89d7" className="border-t bg-muted/30 p-4 flex flex-col gap-4">
                   {/* Station Explanation */}
-                  <div data-ev-id="ev_6387d84c04" className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                    <p data-ev-id="ev_7ac2771994" className="text-sm text-amber-900 leading-relaxed">
+                  <div data-ev-id="ev_6387d84c04" className="bg-primary/5 border border-primary/20 rounded-xl p-4 shadow-sm">
+                    <p data-ev-id="ev_7ac2771994" className="text-sm text-primary leading-relaxed">
                       {station.shortExplanation}
                       <button data-ev-id="ev_3d30f707f6"
                         onClick={(e) => {
                           e.stopPropagation();
                           setExpandedStation(station);
                         }}
-                        className="inline-flex items-center gap-1 mr-1.5 text-amber-700 hover:text-amber-800 font-bold underline decoration-amber-300 underline-offset-4 align-middle"
+                        className="inline-flex items-center gap-1 mr-1.5 text-primary hover:text-primary/80 font-bold underline decoration-primary/30 underline-offset-4 align-middle transition-colors"
                       >
                         <BookOpen className="w-3.5 h-3.5" />
                         <span data-ev-id="ev_9a6af47289">המשך</span>
@@ -176,7 +176,7 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
                   return (
                     <div data-ev-id="ev_9fb5d3df22" key={tool.id} className="flex flex-col gap-2">
                         <div data-ev-id="ev_9541cf2cbc" className="flex items-center gap-2 text-sm font-medium text-foreground">
-                          <FileText className="w-4 h-4 text-amber-500" />
+                          <FileText className="w-4 h-4 text-primary" />
                           <span data-ev-id="ev_e8a53a642b">
                             כלי {tool.id}: {tool.title}
                           </span>
@@ -189,11 +189,11 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
                             <button data-ev-id="ev_d3b6819cda"
                             key={output.id}
                             onClick={() => onOpenOutput(output.id)}
-                            className={`rounded-lg border text-right transition-all hover:shadow-sm block p-0 w-full ${
+                            className={`rounded-xl border text-right transition-all block p-0 w-full hover:-translate-y-0.5 hover:shadow-md ${
                             status === 'complete' ?
-                            'bg-green-50 border-green-200 hover:bg-green-100' :
+                            'bg-green-50 border-green-200 hover:bg-green-100 shadow-sm' :
                             status === 'in_progress' ?
-                            'bg-amber-50 border-amber-200 hover:bg-amber-100' :
+                            'bg-primary/5 border-primary/20 hover:bg-primary/10 shadow-sm' :
                             'bg-white border-border hover:bg-muted/50'}`
                             }>
                               <div className="p-3 flex items-start gap-3">
@@ -231,7 +231,7 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
       {expandedStation &&
       <div data-ev-id="ev_75c5cd8818" className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div data-ev-id="ev_c1a967e07b" className="bg-white rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
-            <div data-ev-id="ev_8cc649a250" className="bg-amber-500 text-white p-4 flex items-center justify-between">
+            <div data-ev-id="ev_8cc649a250" className="bg-primary text-primary-foreground p-4 flex items-center justify-between">
               <div data-ev-id="ev_3e5da72b9d">
                 <div data-ev-id="ev_7bc58b23f5" className="text-sm opacity-80">תחנה {expandedStation.id}</div>
                 <h2 data-ev-id="ev_0d1dc7844d" className="text-xl font-bold">{expandedStation.title}</h2>
@@ -247,14 +247,14 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
               {expandedStation.extendedContent.split('\n').map((line, i) => {
               if (line.startsWith('## ')) {
                 return (
-                  <h2 data-ev-id="ev_4a5c03ee0c" key={i} className="text-lg font-bold text-amber-700 mt-4 mb-2">
+                  <h2 data-ev-id="ev_4a5c03ee0c" key={i} className="text-lg font-bold text-primary mt-4 mb-2">
                       {line.replace('## ', '')}
                     </h2>);
 
               }
               if (line.startsWith('### ')) {
                 return (
-                  <h3 data-ev-id="ev_d4f303c2ed" key={i} className="text-base font-semibold text-amber-600 mt-3 mb-1">
+                  <h3 data-ev-id="ev_d4f303c2ed" key={i} className="text-base font-semibold text-primary/80 mt-3 mb-1">
                       {line.replace('### ', '')}
                     </h3>);
 
@@ -297,7 +297,7 @@ export function ProgressDashboard({ onOpenOutput }: ProgressDashboardProps) {
             <div data-ev-id="ev_5c5c5bdfdc" className="p-4 border-t">
               <button data-ev-id="ev_457891bbb0"
             onClick={() => setExpandedStation(null)}
-            className="w-full py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors">
+            className="w-full py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
 
                 {g('הבנתי', 'הבנתי')}
               </button>

@@ -22,11 +22,13 @@ import { SyncIndicator } from '@/components/SyncIndicator';
 import { SIMULATION_MODULES, HELP_TYPE_REPLIES } from '@/lib/constants';
 import { Eye, X } from 'lucide-react';
 import { useNavigate } from 'react-router';
+import { useTheme } from '@/hooks/useTheme';
 
 export default function Index() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showAdminPanel, setShowAdminPanel] = useState(false);
   const copilot = useCopilot();
+  useTheme('theme-ongoing');
 
   // Feature flags for demo modes
   const featureFlags = useFeatureFlags();
